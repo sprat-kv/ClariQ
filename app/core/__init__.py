@@ -1,0 +1,3 @@
+"""
+Core FastAPI application components.
+"""

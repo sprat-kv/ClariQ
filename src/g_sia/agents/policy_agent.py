@@ -5,72 +5,70 @@ This module implements a sophisticated policy agent that analyzes user queries
 against GDPR, HIPAA, and other compliance documents using content-aware retrieval.
 """
 
-import os
-import sys
 import json
-import logging
 from pathlib import Path
 from typing import Dict, Any, List, Optional
-from dotenv import load_dotenv
 from langchain.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
-# Add src directory to path for imports
-sys.path.append(str(Path(__file__).parent.parent.parent / "src"))
+from ..interfaces.agents import PolicyAgentInterface, PolicyVerdict
+from ..core.qdrant_vector_store import QdrantPolicyVectorStore
+from ..core.document_parser import PolicyDocumentParser, DocumentType
+from ..core.content_aware_chunker import ContentAwareChunker
+from ..config import get_settings, get_logger
+from ..utils.cache import cached_method
+from ..utils.performance import timer
 
-from g_sia.core.qdrant_vector_store import QdrantPolicyVectorStore
-from g_sia.core.document_parser import PolicyDocumentParser, DocumentType
-from g_sia.core.content_aware_chunker import ContentAwareChunker
-
-load_dotenv()
-
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
-class PolicyAgent:
+class PolicyAgent(PolicyAgentInterface):
     """
     Advanced policy compliance agent using Qdrant vector store for retrieval.
     """
     
     def __init__(
         self,
-        collection_name: str = "policy_documents",
-        qdrant_url: str = "http://localhost:6333",
+        collection_name: Optional[str] = None,
+        qdrant_url: Optional[str] = None,
         qdrant_api_key: Optional[str] = None,
-        model: str = "gpt-4.1",
+        model: Optional[str] = None,
         temperature: float = 0.0
     ):
         """
         Initialize the policy agent.
         
         Args:
-            collection_name: Qdrant collection name
-            qdrant_url: Qdrant server URL
-            qdrant_api_key: API key for Qdrant Cloud (optional)
-            model: OpenAI model to use
+            collection_name: Qdrant collection name (uses config default if None)
+            qdrant_url: Qdrant server URL (uses config default if None)
+            qdrant_api_key: API key for Qdrant Cloud (uses config default if None)
+            model: OpenAI model to use (uses config default if None)
             temperature: LLM temperature setting
         """
-        self.collection_name = collection_name
+        settings = get_settings()
+        
+        self.collection_name = collection_name or settings.qdrant.collection_name
         
         # Initialize vector store
         self.vector_store = QdrantPolicyVectorStore(
-            collection_name=collection_name,
-            qdrant_url=qdrant_url,
-            qdrant_api_key=qdrant_api_key
+            collection_name=self.collection_name,
+            qdrant_url=qdrant_url or settings.qdrant.url,
+            qdrant_api_key=qdrant_api_key or settings.qdrant.api_key
         )
         
         # Initialize document processing components
         self.document_parser = PolicyDocumentParser()
         self.chunker = ContentAwareChunker(
-            target_chunk_size=800,
-            max_chunk_size=1200,
-            overlap_size=100
+            target_chunk_size=settings.agents.target_chunk_size,
+            max_chunk_size=settings.agents.max_chunk_size,
+            overlap_size=settings.agents.overlap_size
         )
         
         # Initialize LLM
-        self.llm = ChatOpenAI(model=model, temperature=temperature)
+        self.llm = ChatOpenAI(
+            model=model or settings.openai.policy_model,
+            temperature=temperature
+        )
         
         # Policy analysis prompt
         self.analysis_prompt = ChatPromptTemplate.from_template("""
@@ -256,7 +254,9 @@ Be thorough in your analysis and always err on the side of caution when it comes
             logger.error(f"Error retrieving policies: {e}")
             return []
     
-    def get_policy_verdict(self, query: str, **kwargs) -> Dict[str, Any]:
+    @timer
+    @cached_method(ttl=1800)  # Cache for 30 minutes
+    def get_policy_verdict(self, query: str, **kwargs) -> PolicyVerdict:
         """
         Analyze a user query against policy documents and return compliance verdict.
         
@@ -272,16 +272,15 @@ Be thorough in your analysis and always err on the side of caution when it comes
         try:
             # Check if agent is ready
             if not self.is_ready():
-                return {
-                    "verdict": "BLOCK",
-                    "reasoning": "Policy agent not initialized. Please initialize with policy documents first.",
-                    "violated_policies": [],
-                    "suggested_modifications": "",
-                    "risk_level": "HIGH",
-                    "applicable_regulations": [],
-                    "compliance_requirements": [],
-                    "confidence_score": 1.0
-                }
+                return PolicyVerdict(
+                    verdict="BLOCK",
+                    reasoning="Policy agent not initialized. Please initialize with policy documents first.",
+                    confidence_score=1.0,
+                    violated_policies=[],
+                    compliance_requirements=[],
+                    risk_level="HIGH",
+                    applicable_regulations=[]
+                )
             
             # Retrieve relevant policy information
             logger.debug("Retrieving relevant policy information...")
@@ -289,16 +288,15 @@ Be thorough in your analysis and always err on the side of caution when it comes
             
             if not relevant_docs:
                 logger.warning("No relevant policy documents found")
-                return {
-                    "verdict": "BLOCK",
-                    "reasoning": "Unable to determine compliance due to lack of relevant policy context",
-                    "violated_policies": [],
-                    "suggested_modifications": "",
-                    "risk_level": "HIGH",
-                    "applicable_regulations": [],
-                    "compliance_requirements": [],
-                    "confidence_score": 0.5
-                }
+                return PolicyVerdict(
+                    verdict="BLOCK",
+                    reasoning="Unable to determine compliance due to lack of relevant policy context",
+                    confidence_score=0.5,
+                    violated_policies=[],
+                    compliance_requirements=[],
+                    risk_level="HIGH",
+                    applicable_regulations=[]
+                )
             
             # Format context for LLM analysis
             context_parts = []
@@ -361,33 +359,41 @@ Be thorough in your analysis and always err on the side of caution when it comes
                     result["confidence_score"] = 0.5
                 
                 logger.info(f"Analysis complete. Verdict: {result['verdict']} (Confidence: {result['confidence_score']:.2f})")
-                return result
+                
+                # Convert to PolicyVerdict dataclass for interface compliance
+                return PolicyVerdict(
+                    verdict=result["verdict"],
+                    reasoning=result["reasoning"],
+                    confidence_score=result["confidence_score"],
+                    violated_policies=result["violated_policies"],
+                    compliance_requirements=result["compliance_requirements"],
+                    risk_level=result["risk_level"],
+                    applicable_regulations=result["applicable_regulations"]
+                )
                 
             except json.JSONDecodeError as e:
                 logger.error(f"Error parsing LLM response: {e}")
-                return {
-                    "verdict": "BLOCK",
-                    "reasoning": f"Error in policy analysis response parsing: {str(e)}",
-                    "violated_policies": [],
-                    "suggested_modifications": "",
-                    "risk_level": "HIGH",
-                    "applicable_regulations": [],
-                    "compliance_requirements": [],
-                    "confidence_score": 0.0
-                }
+                return PolicyVerdict(
+                    verdict="BLOCK",
+                    reasoning=f"Error in policy analysis response parsing: {str(e)}",
+                    confidence_score=0.0,
+                    violated_policies=[],
+                    compliance_requirements=[],
+                    risk_level="HIGH",
+                    applicable_regulations=[]
+                )
         
         except Exception as e:
             logger.error(f"Error in policy analysis: {e}")
-            return {
-                "verdict": "BLOCK",
-                "reasoning": f"System error during policy analysis: {str(e)}",
-                "violated_policies": [],
-                "suggested_modifications": "",
-                "risk_level": "HIGH",
-                "applicable_regulations": [],
-                "compliance_requirements": [],
-                "confidence_score": 0.0
-            }
+            return PolicyVerdict(
+                verdict="BLOCK",
+                reasoning=f"System error during policy analysis: {str(e)}",
+                confidence_score=0.0,
+                violated_policies=[],
+                compliance_requirements=[],
+                risk_level="HIGH",
+                applicable_regulations=[]
+            )
     
     def analyze_query_by_regulation(
         self,

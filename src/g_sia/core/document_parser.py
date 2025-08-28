@@ -6,7 +6,6 @@ GDPR and HIPAA documents while preserving their hierarchical structure.
 """
 
 import re
-import logging
 from typing import List, Dict, Any, Optional, Tuple
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,9 +14,9 @@ from enum import Enum
 import spacy
 from spacy.lang.en import English
 
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+from ..config import get_logger
+
+logger = get_logger(__name__)
 
 
 class DocumentType(Enum):

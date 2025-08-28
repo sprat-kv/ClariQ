@@ -4,20 +4,14 @@ Database connection and utilities for G-SIA.
 This module provides secure database connections and utilities for the SQL Agent.
 """
 
-import os
-import logging
 from typing import Optional, Dict, Any
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
 from urllib.parse import quote_plus
-from dotenv import load_dotenv
 
-# Load environment variables
-load_dotenv()
+from ..config import get_settings, get_logger
 
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class DatabaseManager:
@@ -31,13 +25,14 @@ class DatabaseManager:
         self._connection_params = self._load_connection_params()
     
     def _load_connection_params(self) -> Dict[str, str]:
-        """Load database connection parameters from environment."""
+        """Load database connection parameters from settings."""
+        settings = get_settings()
         params = {
-            "user": os.getenv("DB_USER"),
-            "password": os.getenv("DB_PASSWORD"),
-            "host": os.getenv("DB_HOST", "localhost"),
-            "port": os.getenv("DB_PORT", "5432"),
-            "database": os.getenv("DB_NAME")
+            "user": settings.database.user,
+            "password": settings.database.password,
+            "host": settings.database.host,
+            "port": settings.database.port,
+            "database": settings.database.name
         }
         
         # Validate required parameters

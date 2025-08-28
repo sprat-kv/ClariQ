@@ -127,35 +127,61 @@ GovAI Secure Intelligence Assistant (G-SIA) is a compliance-aware AI chatbot tha
 
 ## Tech Stack
 
-* **LLM**: OpenAI models
-* **RAG**: (Any vector database) + LangChain Retriever
-* **Agents**: LangChain + LangGraph for orchestration
-* **Observability**: LangSmith
-* **Database**: PostgreSQL
-* **Backend**: FastAPI
-* **Security**: RBAC, TLS, PII masking
-* **Logging**: SIEM
+* **LLM**: OpenAI models (GPT-4.1 for Policy Agent, GPT-5-mini for SQL/Query agents)
+* **RAG**: Qdrant vector database + LangChain Retriever with content-aware chunking
+* **Agents**: LangChain + LangGraph for orchestration with stateful workflow management
+* **Observability**: LangSmith for agent tracing, FastAPI middleware for API monitoring
+* **Database**: PostgreSQL with secure connection management and audit logging
+* **Backend**: FastAPI with JWT authentication, rate limiting, and CORS support
+* **Security**: JWT tokens, password hashing, rate limiting, PII protection, compliance validation
+* **Logging**: Structured logging, audit trails, performance monitoring, SIEM integration ready
+* **Package Management**: uv for fast dependency resolution and virtual environment management
 
 ## Project Structure
 
 ```
 govai-secure-assistant/
-│── data/             # Synthea CSV files
-│── db/               # SQL schema & migration scripts
-│── agents/           # PolicyAgent, SQLAgent, QueryRewriter
-│── retrievers/       # Policy document loaders
-│── logs/             # Dev logs
-│── app/              # FastAPI backend
-│── notebooks/        # Jupyter tests
-│── README.md         # Documentation
-│── requirements.txt  # Dependencies
+├── data/             # Synthea CSV files
+├── db/               # SQL schema & migration scripts
+├── src/              # Source code
+│   └── g_sia/        # Main G-SIA application code
+│       ├── agents/   # PolicyAgent, SQLAgent, QueryRewriter
+│       ├── core/     # Database, vector store, document processing
+│       ├── workflow/ # LangGraph orchestration and workflow management
+│       ├── utils/    # Performance monitoring, caching, logging
+│       └── config/   # Centralized configuration management
+├── app/              # FastAPI backend (Phase 5)
+│   ├── core/         # Configuration, security, middleware
+│   ├── models/       # Pydantic request/response models
+│   ├── services/     # Business logic and workflow integration
+│   └── api/          # REST API endpoints and routing
+├── policy_corpus/    # Compliance documents (HIPAA, GDPR, CCPA)
+│   └── output/       # Processed policy documents with metadata
+├── scripts/          # Utility scripts (data loading, embedding, testing)
+├── notebooks/        # Jupyter analysis notebooks
+├── docs/             # Project documentation and knowledge base
+├── pyproject.toml    # Dependencies (managed with uv)
+└── README.md         # Documentation
 ```
 
-## Installation
+## Quick Start
+
+### Prerequisites
+- Python 3.11+
+- PostgreSQL database
+- Qdrant vector database (Docker recommended)
+- OpenAI API key
+
+### Installation
 
 ```bash
 git clone https://github.com/your-username/govai-secure-assistant.git
 cd govai-secure-assistant
+
+# Install dependencies using uv (recommended)
+uv sync
+
+# Or using traditional pip (if uv not available)
 python -m venv venv
 source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
@@ -163,18 +189,65 @@ pip install -r requirements.txt
 
 ## Running the Project
 
+### Phase 1-4: Core G-SIA System
 ```bash
-# Load Synthea CSVs into PostgreSQL
-data/load_data.py
+# Build and test the RAG system
+uv run python scripts/build_rag_system.py
 
-# Start FastAPI backend
-uvicorn app.main:app --reload
+# Test individual agents
+uv run python scripts/test_phase3_agents.py
+
+# Test LangGraph orchestration
+uv run python scripts/test_phase4_langgraph.py
 ```
+
+### Phase 5: FastAPI Backend
+```bash
+# Start the FastAPI server
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
+# Access the API
+# - API Documentation: http://localhost:8000/docs
+# - Health Check: http://localhost:8000/health
+# - API Info: http://localhost:8000/api/info
+```
+
+### Testing the Complete System
+```bash
+# Test FastAPI setup
+uv run python scripts/test_phase5_fastapi.py
+
+# Test with actual G-SIA workflow (requires full system setup)
+curl -X POST "http://localhost:8000/api/v1/query" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "How many patients with diabetes are there?"}'
+```
+
+## Project Status & Phases
+
+### ✅ Completed Phases
+
+**Phase 1: Data Layer** - PostgreSQL setup with Synthea synthetic patient data
+**Phase 2: Policy RAG Engine** - Content-aware document parsing and Qdrant vector store
+**Phase 3: Core Agents** - Policy Agent, SQL Agent, and Query Rewriter implementation
+**Phase 4: LangGraph Orchestration** - Stateful workflow management with conditional routing
+**Phase 5: FastAPI Backend** - Production-ready REST API with authentication and monitoring
+
+### ⏳ Current Phase
+
+**Phase 6: Security & Observability** - Azure Key Vault integration, LangSmith tracing, and enhanced auditing
+
+### 📋 Future Phases
+
+**Phase 7: Testing & Finalization** - Comprehensive testing, Docker containerization, and deployment
 
 ## Monitoring & Logging
 
 * **LangSmith**: Traces agent reasoning for debugging.
 * **Azure Monitor + SIEM**: Stores immutable logs for compliance.
+* **FastAPI Middleware**: Request/response logging with performance metrics.
+* **Health Endpoints**: Kubernetes-ready liveness and readiness probes.
 
 ## Example Query Flow
 

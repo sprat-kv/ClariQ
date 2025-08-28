@@ -5,28 +5,16 @@ This agent uses LangChain SQL toolkit to generate safe, parameterized queries
 while enforcing compliance and security constraints.
 """
 
-import os
-import sys
-import logging
 from typing import Dict, Any, List, Optional
-from pathlib import Path
-from dotenv import load_dotenv
-
 from langchain.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 from langchain_community.utilities import SQLDatabase
 from langchain.schema import BaseOutputParser
 
-# Add src directory to path for imports
-sys.path.append(str(Path(__file__).parent.parent.parent / "src"))
+from ..core.database import get_database_manager
+from ..config import get_settings, get_logger
 
-from g_sia.core.database import get_database_manager
-
-load_dotenv()
-
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class SafeSQLOutputParser(BaseOutputParser):
@@ -67,24 +55,25 @@ class SQLAgent:
     
     def __init__(
         self,
-        model: str = "gpt-5-mini",
+        model: str = None,
         temperature: float = 0.0,
-        max_query_length: int = 2000,
+        max_query_length: int = None,
         allowed_tables: Optional[List[str]] = None
     ):
         """
         Initialize SQL Agent.
         
         Args:
-            model: OpenAI model to use
+            model: OpenAI model to use (uses config default if None)
             temperature: LLM temperature setting
-            max_query_length: Maximum allowed query length
+            max_query_length: Maximum allowed query length (uses config default if None)
             allowed_tables: List of allowed table names (None = all tables)
         """
-        self.model = model
+        settings = get_settings()
+        self.model = model or settings.openai.sql_model
         self.temperature = temperature
-        self.max_query_length = max_query_length
-        self.allowed_tables = allowed_tables or []
+        self.max_query_length = max_query_length or settings.agents.max_query_length
+        self.allowed_tables = allowed_tables or settings.agents.allowed_tables or []
         
         # Initialize database connection
         self.db_manager = get_database_manager()
@@ -93,7 +82,7 @@ class SQLAgent:
         self._init_sql_database()
         
         # Initialize LLM
-        self.llm = ChatOpenAI(model=model, temperature=temperature)
+        self.llm = ChatOpenAI(model=self.model, temperature=temperature)
         
         # Initialize SQL generation prompt
         self._init_sql_prompt()

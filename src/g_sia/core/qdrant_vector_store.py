@@ -5,10 +5,7 @@ This module provides a high-performance vector store implementation using Qdrant
 with optimized indexing, metadata filtering, and retrieval capabilities.
 """
 
-import os
 import uuid
-import logging
-import asyncio
 from typing import List, Dict, Any, Optional, Union, Tuple
 from pathlib import Path
 from dataclasses import asdict
@@ -20,10 +17,9 @@ from langchain_openai import OpenAIEmbeddings
 
 from .content_aware_chunker import ContentChunk
 from .document_parser import DocumentSection
+from ..config import get_logger
 
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class QdrantPolicyVectorStore:

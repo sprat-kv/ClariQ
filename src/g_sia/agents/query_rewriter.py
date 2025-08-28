@@ -5,25 +5,14 @@ This agent takes queries marked as 'REWRITE' by the Policy Agent and modifies
 them to be compliant while preserving the user's intent as much as possible.
 """
 
-import os
-import sys
-import logging
 from typing import Dict, Any, List, Optional
-from pathlib import Path
-from dotenv import load_dotenv
-
 from langchain.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 import json
 
-# Add src directory to path for imports
-sys.path.append(str(Path(__file__).parent.parent.parent / "src"))
+from ..config import get_settings, get_logger
 
-load_dotenv()
-
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class QueryRewriter:
@@ -33,21 +22,22 @@ class QueryRewriter:
     
     def __init__(
         self,
-        model: str = "gpt-5-mini",
+        model: str = None,
         temperature: float = 0.1
     ):
         """
         Initialize Query Rewriter.
         
         Args:
-            model: OpenAI model to use
+            model: OpenAI model to use (uses config default if None)
             temperature: LLM temperature setting (slightly higher for creativity)
         """
-        self.model = model
+        settings = get_settings()
+        self.model = model or settings.openai.rewriter_model
         self.temperature = temperature
         
         # Initialize LLM
-        self.llm = ChatOpenAI(model=model, temperature=temperature)
+        self.llm = ChatOpenAI(model=self.model, temperature=temperature)
         
         # Define rewriting strategies
         self.rewrite_strategies = {
