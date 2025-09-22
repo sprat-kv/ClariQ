@@ -14,6 +14,14 @@ from app.core.middleware import setup_middleware
 from app.core.exceptions import setup_exception_handlers
 from app.api.v1.router import api_v1_router
 from app.core.security import create_test_user
+try:
+    from app.services.session_service import session_service
+except ImportError:
+    # Mock session service for testing
+    class MockSessionService:
+        async def cleanup_expired_sessions(self):
+            pass
+    session_service = MockSessionService()
 
 # Configure logging
 logging.basicConfig(
@@ -39,12 +47,29 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"Failed to create test user: {e}")
     
+    # Start session cleanup job
+    import asyncio
+    asyncio.create_task(session_cleanup_job())
+    logger.info("Session cleanup job started")
+    
     logger.info("G-SIA FastAPI application started successfully")
     
     yield
     
     # Shutdown
     logger.info("Shutting down G-SIA FastAPI application...")
+
+
+async def session_cleanup_job():
+    """Clean up expired sessions every hour."""
+    import asyncio
+    while True:
+        try:
+            await session_service.cleanup_expired_sessions()
+            await asyncio.sleep(3600)  # 1 hour
+        except Exception as e:
+            logger.error(f"Session cleanup failed: {e}")
+            await asyncio.sleep(3600)
 
 
 def create_app() -> FastAPI:

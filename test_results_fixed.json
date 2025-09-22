@@ -1,0 +1,268 @@
+{
+  "total": 16,
+  "passed": 13,
+  "failed": 3,
+  "success_rate": 81.25,
+  "duration": 0.974968433380127,
+  "results": [
+    {
+      "test": "Health Check",
+      "success": true,
+      "details": "Status: 200",
+      "response": {
+        "status": "healthy",
+        "timestamp": "2025-09-01T01:41:18.959535",
+        "version": "0.1.0",
+        "components": {
+          "database": "ready",
+          "orchestrator": "ready",
+          "policy_agent": "healthy",
+          "sql_agent": "healthy"
+        },
+        "details": null
+      }
+    },
+    {
+      "test": "Live Health Check",
+      "success": true,
+      "details": "Status: 200",
+      "response": {
+        "status": "alive",
+        "timestamp": "2025-09-01T01:41:18.962536"
+      }
+    },
+    {
+      "test": "Ready Health Check",
+      "success": true,
+      "details": "Status: 200",
+      "response": {
+        "status": "ready",
+        "timestamp": "2025-09-01T01:41:18.963959"
+      }
+    },
+    {
+      "test": "Status Check",
+      "success": true,
+      "details": "Status: 200",
+      "response": {
+        "system_status": "operational",
+        "timestamp": "2025-09-01T01:41:18.970925",
+        "version": "0.1.0",
+        "uptime": 12.568836212158203,
+        "active_workflows": 0,
+        "total_queries_processed": 0,
+        "compliance_stats": {
+          "allowed": 0,
+          "rewritten": 0,
+          "blocked": 0
+        }
+      }
+    },
+    {
+      "test": "Metrics Check",
+      "success": true,
+      "details": "Status: 200",
+      "response": {
+        "status": "success",
+        "data": {
+          "timestamp": "2025-09-01T01:41:18.978927",
+          "uptime_seconds": 12.576838731765747,
+          "uptime_hours": 0.003493566314379374,
+          "uptime_days": 0.0001455652630991406,
+          "system_health": {
+            "orchestrator": "ready",
+            "database": "ready",
+            "overall": "ready",
+            "note": "Using mock components for testing"
+          },
+          "query_statistics": {
+            "total_queries": 0,
+            "compliance_decisions": {
+              "allowed": 0,
+              "rewritten": 0,
+              "blocked": 0
+            },
+            "average_queries_per_hour": 0.0
+          },
+          "performance_metrics": {
+            "system_load": "normal",
+            "memory_usage": "normal",
+            "database_connections": "stable"
+          }
+        }
+      }
+    },
+    {
+      "test": "Performance Check",
+      "success": true,
+      "details": "Status: 200",
+      "response": {
+        "status": "success",
+        "data": {
+          "timestamp": "2025-09-01T01:41:18.988641",
+          "cpu_usage": "low",
+          "memory_usage": "normal",
+          "disk_usage": "low",
+          "network_latency": "good",
+          "database_performance": "optimal",
+          "agent_response_times": {
+            "policy_agent": "fast",
+            "query_rewriter": "fast",
+            "sql_agent": "fast"
+          }
+        }
+      }
+    },
+    {
+      "test": "Create Session",
+      "success": true,
+      "details": "Status: 200",
+      "response": {
+        "session_id": "222699a4-4fe2-41e4-bf1e-58dccee7b053",
+        "user_id": "anonymous",
+        "created_at": "2025-09-01T01:41:18.999241",
+        "expires_at": "2025-09-01T09:41:18.999241",
+        "query_count": 0,
+        "status": "active"
+      }
+    },
+    {
+      "test": "Get Session",
+      "success": false,
+      "details": "Status: 404",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Session not found",
+          "status_code": 404
+        }
+      }
+    },
+    {
+      "test": "Close Session",
+      "success": false,
+      "details": "Status: 404",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Session not found",
+          "status_code": 404
+        }
+      }
+    },
+    {
+      "test": "Process Query",
+      "success": true,
+      "details": "Status: 200",
+      "response": {
+        "success": true,
+        "query": "How many patients are there?",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T01:41:19.035103"
+      }
+    },
+    {
+      "test": "Session Query",
+      "success": false,
+      "details": "Status: 404",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Invalid session",
+          "status_code": 404
+        }
+      }
+    },
+    {
+      "test": "Invalid Endpoint",
+      "success": true,
+      "details": "Status: 404",
+      "response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "test": "Invalid JSON",
+      "success": true,
+      "details": "Status: 422",
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "invalid json"
+          }
+        ]
+      }
+    },
+    {
+      "test": "Missing Fields",
+      "success": true,
+      "details": "Status: 422",
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "query"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      }
+    },
+    {
+      "test": "Invalid Session ID",
+      "success": true,
+      "details": "Status: 404",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Session not found",
+          "status_code": 404
+        }
+      }
+    },
+    {
+      "test": "Rate Limiting",
+      "success": true,
+      "details": "Made 5 requests",
+      "response": {
+        "responses": [
+          {
+            "status": 200
+          },
+          {
+            "status": 200
+          },
+          {
+            "status": 200
+          },
+          {
+            "status": 200
+          },
+          {
+            "status": 200
+          }
+        ]
+      }
+    }
+  ]
+}

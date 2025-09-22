@@ -4,18 +4,25 @@ Query endpoint for processing user queries through the G-SIA workflow.
 
 import logging
 from fastapi import APIRouter, Depends, HTTPException, status
-from slowapi.util import get_remote_address
-from slowapi import Limiter
-
 from app.models.requests import QueryRequest
 from app.models.responses import QueryResponse
+from app.models.session import SessionQuery
 from app.services.query_service import query_service
-from app.core.security import get_current_user
+try:
+    from app.services.session_service import session_service
+except ImportError:
+    # Mock session service for testing
+    class MockSessionService:
+        async def get_session(self, session_id):
+            return None
+        async def increment_query_count(self, session_id):
+            pass
+    session_service = MockSessionService()
+from app.core.security import get_conditional_current_user
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-limiter = Limiter(key_func=get_remote_address)
 
 
 @router.post(
@@ -32,11 +39,9 @@ limiter = Limiter(key_func=get_remote_address)
         500: {"description": "Internal server error"}
     }
 )
-@limiter.limit("100/minute")
 async def process_query(
     request: QueryRequest,
-    current_user: dict = Depends(get_current_user),
-    limiter: Limiter = Depends(lambda: limiter)
+    current_user: dict = Depends(get_conditional_current_user)
 ):
     """
     Process a user query through the G-SIA compliance workflow.
@@ -72,12 +77,74 @@ async def process_query(
         )
 
 
+@router.post(
+    "/{session_id}/query",
+    response_model=QueryResponse,
+    summary="Process a query within a session",
+    description="Process a natural language query within a specific session context",
+    responses={
+        200: {"description": "Query processed successfully"},
+        400: {"description": "Bad request"},
+        401: {"description": "Unauthorized"},
+        404: {"description": "Session not found"},
+        422: {"description": "Query processing failed"},
+        429: {"description": "Rate limit exceeded"},
+        500: {"description": "Internal server error"}
+    }
+)
+async def process_query_with_session(
+    session_id: str,
+    request: SessionQuery,
+    current_user: dict = Depends(get_conditional_current_user)
+):
+    """
+    Process a query within a session context.
+    
+    This endpoint:
+    1. Validates the session belongs to the user
+    2. Processes the query through the G-SIA workflow
+    3. Updates session query count
+    4. Returns results with compliance information
+    """
+    try:
+        # Validate session
+        session = await session_service.get_session(session_id)
+        if not session or session.user_id != current_user["username"]:
+            raise HTTPException(status_code=404, detail="Invalid session")
+        
+        logger.info(f"Processing session query from user {current_user['username']} in session {session_id}: {request.query}")
+        
+        # Process the query through the service
+        result = await query_service.process_query(
+            query=request.query,
+            context=request.context,
+            metadata=request.metadata,
+            user=current_user
+        )
+        
+        # Update session query count
+        await session_service.increment_query_count(session_id)
+        
+        logger.info(f"Session query processed successfully for user {current_user['username']} in session {session_id}")
+        return result
+        
+    except HTTPException:
+        # Re-raise HTTP exceptions
+        raise
+    except Exception as e:
+        logger.error(f"Unexpected error processing session query: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An unexpected error occurred while processing your query"
+        )
+
+
 @router.get(
     "/query/status",
     summary="Get query processing status",
     description="Get the current status of query processing system"
 )
-async def get_query_status(current_user: dict = Depends(get_current_user)):
+async def get_query_status(current_user: dict = Depends(get_conditional_current_user)):
     """Get the current status of the query processing system."""
     try:
         status_info = query_service.get_system_status()

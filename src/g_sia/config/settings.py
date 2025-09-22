@@ -20,6 +20,7 @@ class DatabaseSettings(BaseSettings):
     host: str = Field("localhost", env="DB_HOST")
     port: str = Field("5432", env="DB_PORT")
     name: str = Field(..., env="DB_NAME")
+    app_db_name: str = Field(..., env="DB_APP_DB_NAME")
     
     model_config = {"env_prefix": "DB_", "extra": "ignore"}
 

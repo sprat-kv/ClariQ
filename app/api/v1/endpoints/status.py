@@ -8,7 +8,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.models.responses import StatusResponse
 from app.services.query_service import query_service
-from app.core.security import get_current_user
+from app.core.security import get_conditional_current_user
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ _COMPLIANCE_STATS = {"allowed": 0, "rewritten": 0, "blocked": 0}
         500: {"description": "Failed to retrieve system status"}
     }
 )
-async def get_system_status(current_user: dict = Depends(get_current_user)):
+async def get_system_status(current_user: dict = Depends(get_conditional_current_user)):
     """
     Get comprehensive system status and statistics.
     
@@ -89,7 +89,7 @@ async def get_system_status(current_user: dict = Depends(get_current_user)):
     summary="System metrics",
     description="Get detailed system metrics for monitoring"
 )
-async def get_system_metrics(current_user: dict = Depends(get_current_user)):
+async def get_system_metrics(current_user: dict = Depends(get_conditional_current_user)):
     """Get detailed system metrics for monitoring and observability."""
     try:
         logger.info(f"System metrics requested by user {current_user['username']}")
@@ -137,7 +137,7 @@ async def get_system_metrics(current_user: dict = Depends(get_current_user)):
     summary="Performance metrics",
     description="Get system performance metrics"
 )
-async def get_performance_metrics(current_user: dict = Depends(get_current_user)):
+async def get_performance_metrics(current_user: dict = Depends(get_conditional_current_user)):
     """Get system performance metrics."""
     try:
         logger.info(f"Performance metrics requested by user {current_user['username']}")

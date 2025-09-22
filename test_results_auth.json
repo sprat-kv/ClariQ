@@ -1,0 +1,175 @@
+{
+  "total": 16,
+  "passed": 9,
+  "failed": 7,
+  "success_rate": 56.25,
+  "duration": 1.025038242340088,
+  "results": [
+    {
+      "test": "Health Check",
+      "success": true,
+      "details": "Status: 403",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Not authenticated",
+          "status_code": 403
+        }
+      }
+    },
+    {
+      "test": "Live Health Check",
+      "success": false,
+      "details": "Status: 404",
+      "response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "test": "Ready Health Check",
+      "success": false,
+      "details": "Status: 404",
+      "response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "test": "Status Check",
+      "success": true,
+      "details": "Status: 403",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Not authenticated",
+          "status_code": 403
+        }
+      }
+    },
+    {
+      "test": "Metrics Check",
+      "success": false,
+      "details": "Status: 404",
+      "response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "test": "Performance Check",
+      "success": false,
+      "details": "Status: 404",
+      "response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "test": "Create Session",
+      "success": true,
+      "details": "Status: 403",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Not authenticated",
+          "status_code": 403
+        }
+      }
+    },
+    {
+      "test": "Get Session",
+      "success": false,
+      "details": "No session ID available",
+      "response": null
+    },
+    {
+      "test": "Close Session",
+      "success": false,
+      "details": "No session ID available",
+      "response": null
+    },
+    {
+      "test": "Process Query",
+      "success": true,
+      "details": "Status: 403",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Not authenticated",
+          "status_code": 403
+        }
+      }
+    },
+    {
+      "test": "Session Query",
+      "success": false,
+      "details": "Could not create session for testing",
+      "response": null
+    },
+    {
+      "test": "Invalid Endpoint",
+      "success": true,
+      "details": "Status: 404",
+      "response": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "test": "Invalid JSON",
+      "success": true,
+      "details": "Status: 403",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Not authenticated",
+          "status_code": 403
+        }
+      }
+    },
+    {
+      "test": "Missing Fields",
+      "success": true,
+      "details": "Status: 403",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Not authenticated",
+          "status_code": 403
+        }
+      }
+    },
+    {
+      "test": "Invalid Session ID",
+      "success": true,
+      "details": "Status: 403",
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Not authenticated",
+          "status_code": 403
+        }
+      }
+    },
+    {
+      "test": "Rate Limiting",
+      "success": true,
+      "details": "Made 5 requests",
+      "response": {
+        "responses": [
+          {
+            "status": 403
+          },
+          {
+            "status": 403
+          },
+          {
+            "status": 403
+          },
+          {
+            "status": 403
+          },
+          {
+            "status": 403
+          }
+        ]
+      }
+    }
+  ]
+}

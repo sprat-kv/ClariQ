@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.models.requests import HealthCheckRequest
 from app.models.responses import HealthResponse
 from app.services.query_service import query_service
-from app.core.security import get_current_user
+from app.core.security import get_conditional_current_user
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ _APP_START_TIME = time.time()
 )
 async def health_check(
     detailed: bool = False,
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = Depends(get_conditional_current_user)
 ):
     """
     Check the health status of the G-SIA system.

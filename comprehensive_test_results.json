@@ -1,0 +1,1805 @@
+{
+  "total": 100,
+  "passed": 95,
+  "failed": 5,
+  "success_rate": 95.0,
+  "duration": 2.3555221557617188,
+  "categories": {
+    "Root": {
+      "passed": 6,
+      "failed": 0
+    },
+    "API": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Health": {
+      "passed": 13,
+      "failed": 2
+    },
+    "Live": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Ready": {
+      "passed": 1,
+      "failed": 0
+    },
+    "System": {
+      "passed": 2,
+      "failed": 0
+    },
+    "Performance": {
+      "passed": 4,
+      "failed": 0
+    },
+    "Query": {
+      "passed": 5,
+      "failed": 0
+    },
+    "Status": {
+      "passed": 16,
+      "failed": 0
+    },
+    "Create": {
+      "passed": 5,
+      "failed": 1
+    },
+    "Get": {
+      "passed": 6,
+      "failed": 1
+    },
+    "Close": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Session": {
+      "passed": 4,
+      "failed": 1
+    },
+    "Process": {
+      "passed": 10,
+      "failed": 0
+    },
+    "Very": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Special": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Unicode": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Malformed": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Wrong": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Large": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Rate": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Concurrent": {
+      "passed": 1,
+      "failed": 0
+    },
+    "Throughput": {
+      "passed": 1,
+      "failed": 0
+    },
+    "SQL": {
+      "passed": 4,
+      "failed": 0
+    },
+    "XSS": {
+      "passed": 3,
+      "failed": 0
+    },
+    "Path": {
+      "passed": 4,
+      "failed": 0
+    }
+  },
+  "results": [
+    {
+      "test": "Root Endpoint",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "message": "Welcome to G-SIA API",
+        "version": "0.1.0",
+        "description": "GovAI Secure Intelligence Assistant API",
+        "docs": "/docs",
+        "health": "/api/v1/health",
+        "status": "/api/v1/status"
+      },
+      "timestamp": "2025-09-01T17:13:53.043201"
+    },
+    {
+      "test": "Root Health Endpoint",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "status": "healthy",
+        "service": "G-SIA API"
+      },
+      "timestamp": "2025-09-01T17:13:53.048203"
+    },
+    {
+      "test": "API Info Endpoint",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "name": "G-SIA API",
+        "version": "0.1.0",
+        "description": "GovAI Secure Intelligence Assistant API",
+        "endpoints": {
+          "query": "/api/v1/query",
+          "health": "/api/v1/health",
+          "status": "/api/v1/status"
+        }
+      },
+      "timestamp": "2025-09-01T17:13:53.052028"
+    },
+    {
+      "test": "Root Endpoint POST Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.056305"
+    },
+    {
+      "test": "Root Endpoint PUT Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.060317"
+    },
+    {
+      "test": "Root Endpoint DELETE Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.063127"
+    },
+    {
+      "test": "Root Endpoint PATCH Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.066875"
+    },
+    {
+      "test": "Health Check",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "status": "healthy",
+        "timestamp": "2025-09-01T17:13:53.074047",
+        "version": "0.1.0",
+        "components": {
+          "database": "ready",
+          "orchestrator": "ready",
+          "policy_agent": "healthy",
+          "sql_agent": "healthy"
+        },
+        "details": null
+      },
+      "timestamp": "2025-09-01T17:13:53.081875"
+    },
+    {
+      "test": "Health Check (Detailed)",
+      "success": false,
+      "details": "Status: 0",
+      "expected_status": 200,
+      "actual_status": 0,
+      "response": {
+        "error": "Invalid variable type: value should be str, int or float, got True of type <class 'bool'>"
+      },
+      "timestamp": "2025-09-01T17:13:53.081875"
+    },
+    {
+      "test": "Health Check (Invalid Param)",
+      "success": false,
+      "details": "Status: 422",
+      "expected_status": 200,
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "bool_parsing",
+            "loc": [
+              "query",
+              "detailed"
+            ],
+            "msg": "Input should be a valid boolean, unable to interpret input",
+            "input": "invalid"
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.091062"
+    },
+    {
+      "test": "Live Health Check",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "status": "alive",
+        "timestamp": "2025-09-01T17:13:53.093495"
+      },
+      "timestamp": "2025-09-01T17:13:53.094482"
+    },
+    {
+      "test": "Ready Health Check",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "status": "ready",
+        "timestamp": "2025-09-01T17:13:53.095981"
+      },
+      "timestamp": "2025-09-01T17:13:53.097207"
+    },
+    {
+      "test": "Health /api/v1/health POST Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.099502"
+    },
+    {
+      "test": "Health /api/v1/health PUT Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.100819"
+    },
+    {
+      "test": "Health /api/v1/health DELETE Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.102753"
+    },
+    {
+      "test": "Health /api/v1/health PATCH Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.105307"
+    },
+    {
+      "test": "Health /api/v1/health/live POST Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.107135"
+    },
+    {
+      "test": "Health /api/v1/health/live PUT Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.108613"
+    },
+    {
+      "test": "Health /api/v1/health/live DELETE Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.111293"
+    },
+    {
+      "test": "Health /api/v1/health/live PATCH Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.112895"
+    },
+    {
+      "test": "Health /api/v1/health/ready POST Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.115740"
+    },
+    {
+      "test": "Health /api/v1/health/ready PUT Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.117740"
+    },
+    {
+      "test": "Health /api/v1/health/ready DELETE Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.119741"
+    },
+    {
+      "test": "Health /api/v1/health/ready PATCH Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.122498"
+    },
+    {
+      "test": "System Status",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "system_status": "operational",
+        "timestamp": "2025-09-01T17:13:53.126991",
+        "version": "0.1.0",
+        "uptime": 284.08148288726807,
+        "active_workflows": 0,
+        "total_queries_processed": 0,
+        "compliance_stats": {
+          "allowed": 0,
+          "rewritten": 0,
+          "blocked": 0
+        }
+      },
+      "timestamp": "2025-09-01T17:13:53.129356"
+    },
+    {
+      "test": "System Metrics",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "status": "success",
+        "data": {
+          "timestamp": "2025-09-01T17:13:53.136363",
+          "uptime_seconds": 284.0908546447754,
+          "uptime_hours": 0.07891412629021538,
+          "uptime_days": 0.0032880885954256413,
+          "system_health": {
+            "orchestrator": "ready",
+            "database": "ready",
+            "overall": "ready",
+            "note": "Using mock components for testing"
+          },
+          "query_statistics": {
+            "total_queries": 0,
+            "compliance_decisions": {
+              "allowed": 0,
+              "rewritten": 0,
+              "blocked": 0
+            },
+            "average_queries_per_hour": 0.0
+          },
+          "performance_metrics": {
+            "system_load": "normal",
+            "memory_usage": "normal",
+            "database_connections": "stable"
+          }
+        }
+      },
+      "timestamp": "2025-09-01T17:13:53.140159"
+    },
+    {
+      "test": "Performance Metrics",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "status": "success",
+        "data": {
+          "timestamp": "2025-09-01T17:13:53.152854",
+          "cpu_usage": "low",
+          "memory_usage": "normal",
+          "disk_usage": "low",
+          "network_latency": "good",
+          "database_performance": "optimal",
+          "agent_response_times": {
+            "policy_agent": "fast",
+            "query_rewriter": "fast",
+            "sql_agent": "fast"
+          }
+        }
+      },
+      "timestamp": "2025-09-01T17:13:53.154862"
+    },
+    {
+      "test": "Query Status",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "status": "success",
+        "data": {
+          "orchestrator": "ready",
+          "database": "ready",
+          "overall": "ready",
+          "note": "Using mock components for testing"
+        },
+        "user": "anonymous"
+      },
+      "timestamp": "2025-09-01T17:13:53.169225"
+    },
+    {
+      "test": "Status /api/v1/status POST Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.171509"
+    },
+    {
+      "test": "Status /api/v1/status PUT Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.173509"
+    },
+    {
+      "test": "Status /api/v1/status DELETE Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.175747"
+    },
+    {
+      "test": "Status /api/v1/status PATCH Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.178748"
+    },
+    {
+      "test": "Status /api/v1/status/metrics POST Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.184393"
+    },
+    {
+      "test": "Status /api/v1/status/metrics PUT Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.189746"
+    },
+    {
+      "test": "Status /api/v1/status/metrics DELETE Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.192757"
+    },
+    {
+      "test": "Status /api/v1/status/metrics PATCH Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.196125"
+    },
+    {
+      "test": "Status /api/v1/status/performance POST Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.200154"
+    },
+    {
+      "test": "Status /api/v1/status/performance PUT Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.203153"
+    },
+    {
+      "test": "Status /api/v1/status/performance DELETE Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.205668"
+    },
+    {
+      "test": "Status /api/v1/status/performance PATCH Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.208607"
+    },
+    {
+      "test": "Status /api/v1/query/status POST Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.210763"
+    },
+    {
+      "test": "Status /api/v1/query/status PUT Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.214274"
+    },
+    {
+      "test": "Status /api/v1/query/status DELETE Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.216429"
+    },
+    {
+      "test": "Status /api/v1/query/status PATCH Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.218275"
+    },
+    {
+      "test": "Create Session",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "session_id": "f0a8a723-68ff-4445-bfcb-dccdec933413",
+        "user_id": "anonymous",
+        "created_at": "2025-09-01T17:13:53.228390",
+        "expires_at": "2025-09-02T01:13:53.228390",
+        "query_count": 0,
+        "status": "active"
+      },
+      "timestamp": "2025-09-01T17:13:53.231274"
+    },
+    {
+      "test": "Get Session",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "session_id": "f0a8a723-68ff-4445-bfcb-dccdec933413",
+        "user_id": "anonymous",
+        "created_at": "2025-09-01T17:13:53.228390",
+        "expires_at": "2025-09-02T01:13:53.228390",
+        "query_count": 0,
+        "status": "active"
+      },
+      "timestamp": "2025-09-01T17:13:53.241340"
+    },
+    {
+      "test": "Close Session",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "message": "Session closed successfully"
+      },
+      "timestamp": "2025-09-01T17:13:53.252300"
+    },
+    {
+      "test": "Get Closed Session",
+      "success": false,
+      "details": "Status: 200",
+      "expected_status": 404,
+      "actual_status": 200,
+      "response": {
+        "session_id": "f0a8a723-68ff-4445-bfcb-dccdec933413",
+        "user_id": "anonymous",
+        "created_at": "2025-09-01T17:13:53.228390",
+        "expires_at": "2025-09-02T01:13:53.228390",
+        "query_count": 0,
+        "status": "active"
+      },
+      "timestamp": "2025-09-01T17:13:53.259334"
+    },
+    {
+      "test": "Create Session (Invalid Data 1)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "user_id"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.271342"
+    },
+    {
+      "test": "Create Session (Invalid Data 2)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "user_id"
+            ],
+            "msg": "Field required",
+            "input": {
+              "invalid_field": "value"
+            }
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.283383"
+    },
+    {
+      "test": "Create Session (Invalid Data 3)",
+      "success": false,
+      "details": "Status: 200",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 200,
+      "response": {
+        "session_id": "2bc9f38b-1229-45f3-826a-161ac66e9b6c",
+        "user_id": "anonymous",
+        "created_at": "2025-09-01T17:13:53.291587",
+        "expires_at": "2025-09-02T01:13:53.291587",
+        "query_count": 0,
+        "status": "active"
+      },
+      "timestamp": "2025-09-01T17:13:53.292825"
+    },
+    {
+      "test": "Create Session (Invalid Data 4)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "user_id"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.299838"
+    },
+    {
+      "test": "Create Session (Invalid Data 5)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "user_id"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 123
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.307838"
+    },
+    {
+      "test": "Get Invalid Session (invalid-session-id)",
+      "success": true,
+      "details": "Status: 404",
+      "expected_status": 404,
+      "actual_status": 404,
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Session not found",
+          "status_code": 404
+        }
+      },
+      "timestamp": "2025-09-01T17:13:53.313837"
+    },
+    {
+      "test": "Get Invalid Session (123)",
+      "success": true,
+      "details": "Status: 404",
+      "expected_status": 404,
+      "actual_status": 404,
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Session not found",
+          "status_code": 404
+        }
+      },
+      "timestamp": "2025-09-01T17:13:53.323905"
+    },
+    {
+      "test": "Get Invalid Session ()",
+      "success": true,
+      "details": "Status: 404",
+      "expected_status": 404,
+      "actual_status": 404,
+      "response": {
+        "detail": "Not Found"
+      },
+      "timestamp": "2025-09-01T17:13:53.325909"
+    },
+    {
+      "test": "Get Invalid Session (nonexistent-session-)",
+      "success": true,
+      "details": "Status: 404",
+      "expected_status": 404,
+      "actual_status": 404,
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Session not found",
+          "status_code": 404
+        }
+      },
+      "timestamp": "2025-09-01T17:13:53.332443"
+    },
+    {
+      "test": "Get Invalid Session (session-with-special)",
+      "success": true,
+      "details": "Status: 404",
+      "expected_status": 404,
+      "actual_status": 404,
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Session not found",
+          "status_code": 404
+        }
+      },
+      "timestamp": "2025-09-01T17:13:53.342512"
+    },
+    {
+      "test": "Session Create GET Method",
+      "success": false,
+      "details": "Status: 404",
+      "expected_status": 405,
+      "actual_status": 404,
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Session not found",
+          "status_code": 404
+        }
+      },
+      "timestamp": "2025-09-01T17:13:53.351038"
+    },
+    {
+      "test": "Session Create PUT Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.354105"
+    },
+    {
+      "test": "Session Create PATCH Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.357168"
+    },
+    {
+      "test": "Process Query",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "How many patients are there?",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:53.367693"
+      },
+      "timestamp": "2025-09-01T17:13:53.372166"
+    },
+    {
+      "test": "Process Query (Minimal)",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "Test query",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:53.380191"
+      },
+      "timestamp": "2025-09-01T17:13:53.382690"
+    },
+    {
+      "test": "Process Query (Maximum Data)",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "Complex query with all fields",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0015094280242919922,
+        "timestamp": "2025-09-01T17:13:53.389517"
+      },
+      "timestamp": "2025-09-01T17:13:53.390808"
+    },
+    {
+      "test": "Process Query (Invalid 1)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "query"
+            ],
+            "msg": "Field required",
+            "input": {}
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.399610"
+    },
+    {
+      "test": "Process Query (Invalid 2)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "missing",
+            "loc": [
+              "body",
+              "query"
+            ],
+            "msg": "Field required",
+            "input": {
+              "context": "Missing query"
+            }
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.407837"
+    },
+    {
+      "test": "Process Query (Invalid 3)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_short",
+            "loc": [
+              "body",
+              "query"
+            ],
+            "msg": "String should have at least 1 character",
+            "input": "",
+            "ctx": {
+              "min_length": 1
+            }
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.417014"
+    },
+    {
+      "test": "Process Query (Invalid 4)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "query"
+            ],
+            "msg": "Input should be a valid string",
+            "input": null
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.425062"
+    },
+    {
+      "test": "Process Query (Invalid 5)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "query"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 123
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.432182"
+    },
+    {
+      "test": "Process Query (Invalid 6)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_type",
+            "loc": [
+              "body",
+              "context"
+            ],
+            "msg": "Input should be a valid string",
+            "input": 123
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.440622"
+    },
+    {
+      "test": "Process Query (Invalid 7)",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "dict_type",
+            "loc": [
+              "body",
+              "metadata"
+            ],
+            "msg": "Input should be a valid dictionary",
+            "input": "invalid"
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.452615"
+    },
+    {
+      "test": "Session Query",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "What is the average age of patients?",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:53.472426"
+      },
+      "timestamp": "2025-09-01T17:13:53.475245"
+    },
+    {
+      "test": "Session Query (Invalid Session)",
+      "success": true,
+      "details": "Status: 404",
+      "expected_status": 404,
+      "actual_status": 404,
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Invalid session",
+          "status_code": 404
+        }
+      },
+      "timestamp": "2025-09-01T17:13:53.482306"
+    },
+    {
+      "test": "Query Endpoint GET Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.494354"
+    },
+    {
+      "test": "Query Endpoint PUT Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.496857"
+    },
+    {
+      "test": "Query Endpoint DELETE Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.500170"
+    },
+    {
+      "test": "Query Endpoint PATCH Method",
+      "success": true,
+      "details": "Status: 405",
+      "expected_status": 405,
+      "actual_status": 405,
+      "response": {
+        "detail": "Method Not Allowed"
+      },
+      "timestamp": "2025-09-01T17:13:53.502189"
+    },
+    {
+      "test": "Very Long Query",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        200,
+        413,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "string_too_long",
+            "loc": [
+              "body",
+              "query"
+            ],
+            "msg": "String should have at most 1000 characters",
+            "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "ctx": {
+              "max_length": 1000
+            }
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.513318"
+    },
+    {
+      "test": "Special Characters Query",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "SELECT * FROM patients WHERE name = 'O'Connor' AND age > 25; DROP TABLE patients; --",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:53.519732"
+      },
+      "timestamp": "2025-09-01T17:13:53.522733"
+    },
+    {
+      "test": "Unicode Query",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": 200,
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "\u67e5\u8be2\u60a3\u8005\u6570\u636e \ud83c\udfe5 \u4e2d\u6587\u6d4b\u8bd5",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:53.532852"
+      },
+      "timestamp": "2025-09-01T17:13:53.535729"
+    },
+    {
+      "test": "Malformed JSON",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "invalid json"
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.546727"
+    },
+    {
+      "test": "Wrong Content-Type",
+      "success": true,
+      "details": "Status: 422",
+      "expected_status": [
+        400,
+        415,
+        422
+      ],
+      "actual_status": 422,
+      "response": {
+        "detail": [
+          {
+            "type": "model_attributes_type",
+            "loc": [
+              "body"
+            ],
+            "msg": "Input should be a valid dictionary or object to extract fields from",
+            "input": "\"plain text\""
+          }
+        ]
+      },
+      "timestamp": "2025-09-01T17:13:53.559732"
+    },
+    {
+      "test": "Large Payload",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": [
+        200,
+        413,
+        422
+      ],
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "Test query",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:53.567572"
+      },
+      "timestamp": "2025-09-01T17:13:53.571478"
+    },
+    {
+      "test": "Rate Limiting",
+      "success": true,
+      "details": "Success: 20, Rate Limited: 0, Errors: 0",
+      "expected_status": null,
+      "actual_status": null,
+      "response": {
+        "total_requests": 20,
+        "successful": 20,
+        "rate_limited": 0,
+        "errors": 0
+      },
+      "timestamp": "2025-09-01T17:13:54.199811"
+    },
+    {
+      "test": "Concurrent Requests",
+      "success": true,
+      "details": "Successful: 10, Errors: 0",
+      "expected_status": null,
+      "actual_status": null,
+      "response": {
+        "total_requests": 10,
+        "successful": 10,
+        "errors": 0
+      },
+      "timestamp": "2025-09-01T17:13:54.511458"
+    },
+    {
+      "test": "Performance /api/v1/health",
+      "success": true,
+      "details": "Response time: 0.009s",
+      "expected_status": null,
+      "actual_status": null,
+      "response": {
+        "response_time": 0.009076118469238281,
+        "status": 200
+      },
+      "timestamp": "2025-09-01T17:13:54.521562"
+    },
+    {
+      "test": "Performance /api/v1/status",
+      "success": true,
+      "details": "Response time: 0.007s",
+      "expected_status": null,
+      "actual_status": null,
+      "response": {
+        "response_time": 0.00697779655456543,
+        "status": 200
+      },
+      "timestamp": "2025-09-01T17:13:54.529540"
+    },
+    {
+      "test": "Performance /api/v1/query",
+      "success": true,
+      "details": "Response time: 0.009s",
+      "expected_status": null,
+      "actual_status": null,
+      "response": {
+        "response_time": 0.009481430053710938,
+        "status": 200
+      },
+      "timestamp": "2025-09-01T17:13:54.540091"
+    },
+    {
+      "test": "Throughput Test",
+      "success": true,
+      "details": "Throughput: 108.54 req/s",
+      "expected_status": null,
+      "actual_status": null,
+      "response": {
+        "total_requests": 50,
+        "successful_requests": 50,
+        "total_time": 0.46064090728759766,
+        "throughput": 108.5444197616233
+      },
+      "timestamp": "2025-09-01T17:13:55.001764"
+    },
+    {
+      "test": "SQL Injection Test 1",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": [
+        200,
+        400,
+        422
+      ],
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "'; DROP TABLE users; --",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:55.008302"
+      },
+      "timestamp": "2025-09-01T17:13:55.011815"
+    },
+    {
+      "test": "SQL Injection Test 2",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": [
+        200,
+        400,
+        422
+      ],
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "1' OR '1'='1",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.000997304916381836,
+        "timestamp": "2025-09-01T17:13:55.017820"
+      },
+      "timestamp": "2025-09-01T17:13:55.019979"
+    },
+    {
+      "test": "SQL Injection Test 3",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": [
+        200,
+        400,
+        422
+      ],
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "admin'--",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0010085105895996094,
+        "timestamp": "2025-09-01T17:13:55.026456"
+      },
+      "timestamp": "2025-09-01T17:13:55.029765"
+    },
+    {
+      "test": "SQL Injection Test 4",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": [
+        200,
+        400,
+        422
+      ],
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "'; INSERT INTO users VALUES ('hacker', 'password'); --",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:55.035342"
+      },
+      "timestamp": "2025-09-01T17:13:55.037786"
+    },
+    {
+      "test": "XSS Test 1",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": [
+        200,
+        400,
+        422
+      ],
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "<script>alert('xss')</script>",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:55.043170"
+      },
+      "timestamp": "2025-09-01T17:13:55.045802"
+    },
+    {
+      "test": "XSS Test 2",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": [
+        200,
+        400,
+        422
+      ],
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "javascript:alert('xss')",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:55.051045"
+      },
+      "timestamp": "2025-09-01T17:13:55.053383"
+    },
+    {
+      "test": "XSS Test 3",
+      "success": true,
+      "details": "Status: 200",
+      "expected_status": [
+        200,
+        400,
+        422
+      ],
+      "actual_status": 200,
+      "response": {
+        "success": true,
+        "query": "<img src=x onerror=alert('xss')>",
+        "result": {
+          "data": [
+            {
+              "result": "Mock data for testing"
+            }
+          ],
+          "row_count": 1,
+          "sql_query": "SELECT 'Mock data for testing' as result"
+        },
+        "compliance_status": "ALLOWED",
+        "policy_reasoning": "Mock policy check - query allowed for testing",
+        "workflow_id": "test-123",
+        "processing_time": 0.0,
+        "timestamp": "2025-09-01T17:13:55.059364"
+      },
+      "timestamp": "2025-09-01T17:13:55.063482"
+    },
+    {
+      "test": "Path Traversal Test (../../../etc/passwd)",
+      "success": true,
+      "details": "Status: 404",
+      "expected_status": 404,
+      "actual_status": 404,
+      "response": {
+        "detail": "Not Found"
+      },
+      "timestamp": "2025-09-01T17:13:55.066675"
+    },
+    {
+      "test": "Path Traversal Test (..\\..\\..\\windows\\sys)",
+      "success": true,
+      "details": "Status: 404",
+      "expected_status": 404,
+      "actual_status": 404,
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Session not found",
+          "status_code": 404
+        }
+      },
+      "timestamp": "2025-09-01T17:13:55.075680"
+    },
+    {
+      "test": "Path Traversal Test (/etc/passwd)",
+      "success": true,
+      "details": "Status: 404",
+      "expected_status": 404,
+      "actual_status": 404,
+      "response": {
+        "detail": "Not Found"
+      },
+      "timestamp": "2025-09-01T17:13:55.079141"
+    },
+    {
+      "test": "Path Traversal Test (C:\\Windows\\System32\\)",
+      "success": true,
+      "details": "Status: 404",
+      "expected_status": 404,
+      "actual_status": 404,
+      "response": {
+        "error": {
+          "type": "HTTP_ERROR",
+          "message": "Session not found",
+          "status_code": 404
+        }
+      },
+      "timestamp": "2025-09-01T17:13:55.086666"
+    }
+  ]
+}

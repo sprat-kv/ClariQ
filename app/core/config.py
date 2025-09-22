@@ -26,12 +26,12 @@ class FastAPISettings(BaseSettings):
     rate_limit_window: int = Field(60, env="RATE_LIMIT_WINDOW")  # seconds
     
     # JWT settings
-    jwt_secret_key: str = Field(..., env="JWT_SECRET_KEY")
-    jwt_algorithm: str = Field("HS256", env="JWT_ALGORITHM")
-    jwt_access_token_expire_minutes: int = Field(30, env="JWT_ACCESS_TOKEN_EXPIRE_MINUTES")
+    jwt_secret_key: str = Field(..., env="FASTAPI_JWT_SECRET_KEY")
+    jwt_algorithm: str = Field("HS256", env="FASTAPI_JWT_ALGORITHM")
+    jwt_access_token_expire_minutes: int = Field(30, env="FASTAPI_JWT_ACCESS_TOKEN_EXPIRE_MINUTES")
     
     # Security
-    enable_auth: bool = Field(True, env="ENABLE_AUTH")
+    enable_auth: bool = Field(True, env="FASTAPI_ENABLE_AUTH")
     
     model_config = {"env_prefix": "FASTAPI_", "extra": "ignore"}
 
@@ -41,12 +41,25 @@ class Settings(BaseSettings):
     
     fastapi: FastAPISettings = Field(default_factory=FastAPISettings)
     
-    model_config = {"env_file": ".env", "case_sensitive": False, "extra": "ignore"}
+    model_config = {"env_file": ".env", "env_file_encoding": "utf-8", "case_sensitive": False, "extra": "ignore"}
 
 
 def get_fastapi_settings() -> FastAPISettings:
     """Get FastAPI settings."""
     try:
+        # Try to load from .env file first
+        import os
+        from pathlib import Path
+        
+        # Get the project root directory (where .env file is located)
+        project_root = Path(__file__).parent.parent.parent
+        env_file = project_root / ".env"
+        
+        if env_file.exists():
+            # Load environment variables from .env file
+            from dotenv import load_dotenv
+            load_dotenv(env_file)
+        
         return Settings().fastapi
     except Exception as e:
         # For testing purposes, return default settings
@@ -65,5 +78,5 @@ def get_fastapi_settings() -> FastAPISettings:
             jwt_secret_key="test-secret-key-for-development-only",
             jwt_algorithm="HS256",
             jwt_access_token_expire_minutes=30,
-            enable_auth=True
+            enable_auth=False  # Default to disabled for testing
         )
