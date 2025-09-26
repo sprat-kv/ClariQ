@@ -242,6 +242,3 @@ Empirical testing revealed:
 ---
 
 *This knowledge base serves as a comprehensive record of our OCR exploration journey, providing valuable insights for future document processing projects.*
-
-
-

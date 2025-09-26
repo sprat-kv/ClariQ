@@ -82,7 +82,7 @@ class PolicyAgent:
     def get_policy_verdict(self, query: str, limit: int = 8) -> Dict[str, Any]:
         """
         Analyze query against policies and return compliance verdict.
-        
+            
         Returns:
             Dict with verdict (ALLOW/REWRITE/BLOCK), reasoning, and recommendations
         """
@@ -102,10 +102,10 @@ class PolicyAgent:
             limit=limit, 
             score_threshold=0.7
         )
-        
-        if not relevant_docs:
-            return {
-                "verdict": "BLOCK",
+            
+            if not relevant_docs:
+                return {
+                    "verdict": "BLOCK",
                 "reasoning": "No relevant policy context found for analysis",
                 "confidence": 0.5
             }
@@ -128,16 +128,16 @@ POLICY CONTEXT: {context}
 Return JSON with: {{"verdict": "ALLOW|REWRITE|BLOCK", "reasoning": "explanation", "suggested_modifications": "if REWRITE", "confidence": 0.95}}"""
         
         # Get LLM analysis
-        response = self.llm.invoke(prompt)
-        
+            response = self.llm.invoke(prompt)
+            
         # Parse response
-        try:
-            result = json.loads(response.content)
+            try:
+                result = json.loads(response.content)
             # Ensure required fields
             result.setdefault("verdict", "BLOCK")
             result.setdefault("reasoning", "Analysis failed")
             result.setdefault("confidence", 0.5)
-            return result
+                return result
         except json.JSONDecodeError:
             return {
                 "verdict": "BLOCK",

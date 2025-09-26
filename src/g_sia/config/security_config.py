@@ -99,3 +99,4 @@ class SecurityConfig:
 
 # Global security configuration instance
 SECURITY_CONFIG = SecurityConfig()
+

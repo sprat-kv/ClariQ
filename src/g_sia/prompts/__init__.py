@@ -28,3 +28,4 @@ __all__ = [
     "SQL_GENERATION_PROMPT_V2",
     "PromptManager"
 ]
+

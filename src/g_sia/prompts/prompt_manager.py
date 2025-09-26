@@ -273,3 +273,5 @@ class PromptManager:
 
 # Global prompt manager instance
 PROMPT_MANAGER = PromptManager()
+
+

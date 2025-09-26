@@ -462,3 +462,5 @@ def rewrite_query(
         original_query, policy_violations, compliance_requirements, suggested_modifications
     )
     return result.data if result.success else {"error": result.error}
+
+

@@ -2,7 +2,8 @@
 """
 Test script for Phase 4 LangGraph orchestration.
 
-This script tests the complete LangGraph workflow implementation.
+This script tests the complete LangGraph workflow implementation
+using the simplified, production-ready orchestrator.
 """
 
 import os
@@ -14,7 +15,7 @@ from typing import Dict, Any, List
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from g_sia.graph.langgraph_orchestrator import LangGraphOrchestrator
+from g_sia.graph.orchestrator import GSIAOrchestrator
 
 # Configure logging
 logging.basicConfig(
@@ -34,13 +35,13 @@ class Phase4Tester:
         self.test_results = []
     
     def test_orchestrator_initialization(self) -> bool:
-        """Test LangGraph orchestrator initialization."""
-        print("🧪 Testing LangGraph Orchestrator Initialization")
+        """Test G-SIA orchestrator initialization."""
+        print("🧪 Testing G-SIA Orchestrator Initialization")
         print("=" * 60)
         
         try:
             # Test initialization
-            orchestrator = LangGraphOrchestrator(enable_sql_execution=True)
+            orchestrator = GSIAOrchestrator(enable_sql=True)
             
             # Check system readiness
             readiness = orchestrator.check_system_readiness()
@@ -50,9 +51,14 @@ class Phase4Tester:
                 if component != "system_ready":
                     print(f"  {component}: {'✅' if ready else '❌'}")
             
-            # Show workflow visualization
-            print("\n📊 Workflow Graph:")
-            print(orchestrator.get_workflow_graph_visualization())
+            # Show workflow information
+            print("\n📊 Workflow Configuration:")
+            workflow_info = orchestrator.get_workflow_info()
+            print(f"  SQL Enabled: {workflow_info['sql_enabled']}")
+            print(f"  Nodes: {len(workflow_info['nodes'])}")
+            print(f"  Routing Logic:")
+            for verdict, path in workflow_info['routing'].items():
+                print(f"    {verdict}: {path}")
             
             return readiness['system_ready']
             
@@ -108,7 +114,7 @@ class Phase4Tester:
         
         try:
             # Initialize orchestrator
-            orchestrator = LangGraphOrchestrator(enable_sql_execution=True)
+            orchestrator = GSIAOrchestrator(enable_sql=True)
             
             # Run test scenarios
             for i, scenario in enumerate(test_scenarios, 1):
@@ -130,7 +136,7 @@ class Phase4Tester:
                         issues.append(f"Workflow failed: {result.get('error', 'Unknown error')}")
                     
                     # Check verdict expectation
-                    actual_verdict = result.get("policy_verdict", "UNKNOWN")
+                    actual_verdict = result.get("verdict", "UNKNOWN")
                     if actual_verdict != scenario["expected_verdict"]:
                         # Allow some flexibility in verdict (REWRITE might become ALLOW after rewriting)
                         if not (scenario["expected_verdict"] == "REWRITE" and actual_verdict == "ALLOW"):
@@ -139,7 +145,7 @@ class Phase4Tester:
                     
                     # Check SQL expectation
                     has_sql = bool(result.get("sql_query"))
-                    if scenario["should_have_sql"] and not has_sql:
+                    if scenario["should_have_sql"] and not has_sql and result.get("status") not in ["blocked", "failed"]:
                         test_passed = False
                         issues.append("Expected SQL generation but didn't occur")
                     elif not scenario["should_have_sql"] and has_sql:
@@ -148,17 +154,21 @@ class Phase4Tester:
                     
                     # Check data expectation
                     has_data = bool(result.get("data")) or (result.get("row_count", 0) > 0)
-                    if scenario["should_have_data"] and not has_data:
+                    if (scenario["should_have_data"] and not has_data and 
+                        result.get("status") not in ["blocked", "failed"]):
                         test_passed = False
                         issues.append("Expected data but none returned")
                     
                     # Display results
                     print(f"   Status: {result.get('status', 'unknown')}")
                     print(f"   Verdict: {actual_verdict} {'✅' if actual_verdict == scenario['expected_verdict'] or (scenario['expected_verdict'] == 'REWRITE' and actual_verdict == 'ALLOW') else '❌'}")
-                    print(f"   Agent Trail: {' → '.join(result.get('agent_trail', []))}")
+                    
+                    # Show workflow ID instead of agent trail
+                    print(f"   Workflow ID: {result.get('workflow_id', 'N/A')}")
                     
                     if result.get('rewritten_query'):
                         print(f"   Rewritten: {result['rewritten_query'][:70]}...")
+                        print(f"   Rewrite Strategy: {result.get('rewrite_strategy', 'N/A')}")
                     
                     if result.get('sql_query'):
                         print(f"   SQL: {result['sql_query'][:70]}...")
@@ -169,10 +179,14 @@ class Phase4Tester:
                     if result.get('error'):
                         print(f"   Error: {result['error']}")
                     
-                    if result.get('warnings'):
-                        print(f"   Warnings: {', '.join(result['warnings'])}")
+                    if result.get('reasoning'):
+                        print(f"   Reasoning: {result['reasoning'][:100]}...")
                     
-                    print(f"   Processing Time: {result.get('processing_time', 0):.2f}s")
+                    processing_time = result.get('processing_time')
+                    if processing_time is not None:
+                        print(f"   Processing Time: {processing_time:.2f}s")
+                    else:
+                        print("   Processing Time: N/A")
                     print(f"   Test Result: {'✅ PASSED' if test_passed else '❌ FAILED'}")
                     
                     if issues:
@@ -186,13 +200,13 @@ class Phase4Tester:
                         "actual_verdict": actual_verdict,
                         "test_passed": test_passed,
                         "processing_time": result.get('processing_time', 0),
-                        "agent_trail": result.get('agent_trail', []),
+                        "workflow_id": result.get('workflow_id'),
                         "has_sql": has_sql,
                         "has_data": has_data,
                         "row_count": result.get('row_count', 0),
                         "issues": issues,
-                        "workflow_id": result.get('workflow_id'),
-                        "success": result.get('success', False)
+                        "success": result.get('success', False),
+                        "status": result.get('status', 'unknown')
                     })
                     
                 except Exception as e:
@@ -211,16 +225,13 @@ class Phase4Tester:
         return results
     
     def test_workflow_state_management(self) -> bool:
-        """Test workflow state management and checkpointing."""
+        """Test workflow state management."""
         print("\n📊 Testing Workflow State Management")
         print("=" * 60)
         
         try:
-            # Test with checkpointing enabled
-            orchestrator = LangGraphOrchestrator(
-                enable_sql_execution=True,
-                enable_checkpoints=True
-            )
+            # Test with standard orchestrator
+            orchestrator = GSIAOrchestrator(enable_sql=True)
             
             # Process a query with a specific workflow ID
             workflow_id = "test-state-management-001"
@@ -231,8 +242,14 @@ class Phase4Tester:
             
             print(f"Workflow ID: {result.get('workflow_id')}")
             print(f"Success: {result.get('success', False)}")
-            print(f"Agent Trail: {' → '.join(result.get('agent_trail', []))}")
-            print(f"Processing Time: {result.get('processing_time', 0):.2f}s")
+            print(f"Status: {result.get('status', 'unknown')}")
+            print(f"Verdict: {result.get('verdict', 'UNKNOWN')}")
+            
+            processing_time = result.get('processing_time')
+            if processing_time is not None:
+                print(f"Processing Time: {processing_time:.2f}s")
+            else:
+                print("Processing Time: N/A")
             
             return result.get('success', False)
             
@@ -242,11 +259,11 @@ class Phase4Tester:
     
     def generate_test_report(self, init_success: bool, workflow_results: List[Dict[str, Any]], state_success: bool):
         """Generate comprehensive test report for Phase 4."""
-        print("\n📊 Phase 4 LangGraph Test Report")
+        print("\n📊 Phase 4 G-SIA Orchestrator Test Report")
         print("=" * 70)
         
         # Initialization test
-        print(f"\n🚀 Orchestrator Initialization: {'✅ PASS' if init_success else '❌ FAIL'}")
+        print(f"\n🚀 G-SIA Orchestrator Initialization: {'✅ PASS' if init_success else '❌ FAIL'}")
         
         # Workflow scenario tests
         print(f"\n🔄 Workflow Scenario Tests:")
@@ -274,16 +291,16 @@ class Phase4Tester:
         
         # Assessment
         if overall_score >= 0.9:
-            print("🎉 Phase 4 LangGraph implementation is EXCELLENT!")
+            print("🎉 Phase 4 G-SIA orchestrator implementation is EXCELLENT!")
             assessment = "EXCELLENT"
         elif overall_score >= 0.7:
-            print("✅ Phase 4 LangGraph implementation is GOOD - minor issues to address")
+            print("✅ Phase 4 G-SIA orchestrator implementation is GOOD - minor issues to address")
             assessment = "GOOD"
         elif overall_score >= 0.5:
-            print("⚠️  Phase 4 LangGraph implementation needs IMPROVEMENT")
+            print("⚠️  Phase 4 G-SIA orchestrator implementation needs IMPROVEMENT")
             assessment = "NEEDS_IMPROVEMENT"
         else:
-            print("❌ Phase 4 LangGraph implementation has SIGNIFICANT ISSUES")
+            print("❌ Phase 4 G-SIA orchestrator implementation has SIGNIFICANT ISSUES")
             assessment = "SIGNIFICANT_ISSUES"
         
         # Detailed analysis
@@ -316,9 +333,9 @@ class Phase4Tester:
 
 def main():
     """Run comprehensive Phase 4 testing."""
-    print("🚀 G-SIA Phase 4 LangGraph Testing")
+    print("🚀 G-SIA Phase 4 Orchestrator Testing")
     print("=" * 70)
-    print("Testing LangGraph Orchestration, Stateful Workflows, and Conditional Routing")
+    print("Testing Simplified Orchestration, Workflow Management, and Conditional Routing")
     
     tester = Phase4Tester()
     

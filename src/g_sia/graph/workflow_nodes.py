@@ -1,31 +1,22 @@
 """
-LangGraph workflow nodes for G-SIA multi-agent system.
+Workflow nodes for G-SIA LangGraph orchestration.
 
-This module implements the individual nodes that make up the LangGraph workflow,
-each representing a specific agent or processing step.
+Implements clean, focused nodes that handle specific steps in the
+query processing workflow using the simplified agents.
 """
 
 import sys
 import logging
-from typing import Dict, Any
 from pathlib import Path
+from typing import Dict, Any
 
-# Add src directory to path for imports
-sys.path.append(str(Path(__file__).parent.parent.parent / "src"))
+# Add src directory to path
+sys.path.append(str(Path(__file__).parent.parent.parent))
 
-from g_sia.graph.workflow_state import (
-    WorkflowState, 
-    WorkflowStatus, 
-    PolicyVerdict,
-    update_state_status, 
-    add_warning, 
-    set_error,
-    finalize_state
-)
-from g_sia.agents.policy_agent import PolicyAgent
-from g_sia.agents.query_rewriter import QueryRewriter
-from g_sia.agents.sql_agent import SQLAgent
-from g_sia.core.database import get_database_manager
+from g_sia.graph.workflow_state import WorkflowState, WorkflowStatus, PolicyVerdict
+from g_sia.agents.policy_agent_simple import PolicyAgent
+from g_sia.agents.query_rewriter_simple import QueryRewriter
+from g_sia.agents.sql_agent_simple import SQLAgent
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -34,407 +25,217 @@ logger = logging.getLogger(__name__)
 
 class WorkflowNodes:
     """
-    Collection of LangGraph nodes for the G-SIA workflow.
+    Clean workflow nodes for G-SIA query processing.
+    
+    Each node handles one specific step with minimal complexity
+    and clear error handling.
     """
     
     def __init__(
         self,
-        policy_collection_name: str = "policy_documents",
         qdrant_url: str = "http://localhost:6333",
-        enable_sql_execution: bool = True
+        collection_name: str = "policy_documents",
+        enable_sql: bool = True
     ):
         """
-        Initialize workflow nodes with agent instances.
+        Initialize workflow nodes with agents.
         
         Args:
-            policy_collection_name: Qdrant collection name for policies
             qdrant_url: Qdrant server URL
-            enable_sql_execution: Whether to execute SQL queries
+            collection_name: Policy documents collection name
+            enable_sql: Whether to enable SQL execution
         """
-        self.enable_sql_execution = enable_sql_execution
+        self.enable_sql = enable_sql
         
-        # Initialize agents
         try:
-            logger.info("Initializing workflow agents...")
-            
+            # Initialize agents
             self.policy_agent = PolicyAgent(
-                collection_name=policy_collection_name,
-                qdrant_url=qdrant_url
+                qdrant_url=qdrant_url,
+                collection_name=collection_name
             )
-            
             self.query_rewriter = QueryRewriter()
             
-            if enable_sql_execution:
+            if enable_sql:
                 self.sql_agent = SQLAgent()
-                self.db_manager = get_database_manager()
             else:
                 self.sql_agent = None
-                self.db_manager = None
             
-            logger.info("All workflow agents initialized successfully")
+            logger.info("Workflow nodes initialized successfully")
             
         except Exception as e:
-            logger.error(f"Failed to initialize workflow agents: {e}")
+            logger.error(f"Failed to initialize workflow nodes: {e}")
             raise
     
-    def policy_check_node(self, state: WorkflowState) -> WorkflowState:
+    def policy_check_node(self, state_dict: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Policy Agent node - checks query compliance.
+        Policy compliance check node.
         
         Args:
-            state: Current workflow state
+            state_dict: Current workflow state as dictionary
             
         Returns:
-            Updated workflow state with policy verdict
+            Updated workflow state dictionary
         """
-        logger.info(f"[{state['workflow_id']}] Policy check node executing")
+        state = WorkflowState.from_dict(state_dict)
+        logger.info(f"[{state.workflow_id}] Running policy check for: '{state.query}'")
         
         try:
-            # Update state to reflect policy checking
-            state = update_state_status(
-                state, 
-                WorkflowStatus.POLICY_CHECK, 
-                "Analyzing query compliance",
-                "policy_agent"
-            )
+            state.update_status(WorkflowStatus.POLICY_CHECK)
             
             # Get policy verdict
-            policy_result = self.policy_agent.get_policy_verdict(state["original_query"])
+            result = self.policy_agent.get_policy_verdict(state.query)
             
-            if not policy_result:
-                return set_error(state, "Policy agent failed to respond")
+            # Update state with results
+            state.verdict = result.get("verdict", "BLOCK")
+            state.reasoning = result.get("reasoning", "")
+            state.risk_level = result.get("risk_level", "HIGH")
             
-            # Update state with policy results
-            updated_state = state.copy()
-            updated_state["policy_verdict"] = policy_result.get("verdict", "BLOCK")
-            updated_state["policy_reasoning"] = policy_result.get("reasoning", "")
-            updated_state["policy_confidence"] = policy_result.get("confidence_score", 0.0)
-            updated_state["violated_policies"] = policy_result.get("violated_policies", [])
-            updated_state["compliance_requirements"] = policy_result.get("compliance_requirements", [])
-            updated_state["risk_level"] = policy_result.get("risk_level", "UNKNOWN")
-            updated_state["applicable_regulations"] = policy_result.get("applicable_regulations", [])
+            logger.info(f"[{state.workflow_id}] Policy verdict: {state.verdict}")
             
-            # Update status to complete
-            updated_state = update_state_status(
-                updated_state,
-                WorkflowStatus.POLICY_COMPLETE,
-                f"Policy analysis complete - Verdict: {updated_state['policy_verdict']}"
-            )
-            
-            logger.info(f"[{state['workflow_id']}] Policy verdict: {updated_state['policy_verdict']} (confidence: {updated_state['policy_confidence']})")
-            
-            return updated_state
+            return state.to_dict()
             
         except Exception as e:
-            logger.error(f"[{state['workflow_id']}] Policy check node failed: {e}")
-            return set_error(state, f"Policy check failed: {str(e)}")
+            logger.error(f"[{state.workflow_id}] Policy check failed: {e}")
+            state.update_status(WorkflowStatus.FAILED, str(e))
+            return state.to_dict()
     
-    def query_rewrite_node(self, state: WorkflowState) -> WorkflowState:
+    def query_rewrite_node(self, state_dict: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Query Rewriter node - rewrites non-compliant queries.
+        Query rewriting node.
         
         Args:
-            state: Current workflow state
+            state_dict: Current workflow state as dictionary
             
         Returns:
-            Updated workflow state with rewritten query
+            Updated workflow state dictionary
         """
-        logger.info(f"[{state['workflow_id']}] Query rewrite node executing")
+        state = WorkflowState.from_dict(state_dict)
+        logger.info(f"[{state.workflow_id}] Rewriting query: '{state.query}'")
         
         try:
-            # Update state to reflect rewriting
-            state = update_state_status(
-                state,
-                WorkflowStatus.REWRITING,
-                "Rewriting non-compliant query",
-                "query_rewriter"
+            state.update_status(WorkflowStatus.REWRITING)
+            
+            # Rewrite the query
+            result = self.query_rewriter.rewrite_query(
+                state.query,
+                violations=[state.reasoning] if state.reasoning else [],
+                requirements=["HIPAA", "GDPR", "CCPA"]
             )
             
-            # Perform query rewriting
-            rewrite_result = self.query_rewriter.rewrite_query(
-                state["original_query"],
-                state.get("violated_policies", []),
-                state.get("compliance_requirements", []),
-                state.get("policy_reasoning", "")
-            )
-            
-            if not rewrite_result.get("success", False):
-                return set_error(state, f"Query rewriting failed: {rewrite_result.get('error', 'Unknown error')}")
+            if not result.get("success"):
+                raise Exception(result.get("error", "Query rewriting failed"))
             
             # Update state with rewrite results
-            updated_state = state.copy()
-            updated_state["rewritten_query"] = rewrite_result["rewritten_query"]
-            updated_state["rewrite_strategy"] = rewrite_result.get("rewrite_strategy", "")
-            updated_state["rewrite_reasoning"] = rewrite_result.get("compliance_rationale", "")
-            updated_state["rewrite_confidence"] = rewrite_result.get("confidence_score", 0.0)
+            state.rewritten_query = result["rewritten_query"]
+            state.rewrite_strategy = result.get("rewrite_strategy", "")
             
             # Re-check policy compliance of rewritten query
-            logger.info(f"[{state['workflow_id']}] Re-checking policy compliance of rewritten query...")
+            policy_result = self.policy_agent.get_policy_verdict(state.rewritten_query)
             
-            rewrite_policy_check = self.policy_agent.get_policy_verdict(updated_state["rewritten_query"])
+            if policy_result.get("verdict") == "BLOCK":
+                raise Exception(f"Rewritten query still blocked: {policy_result.get('reasoning')}")
             
-            if rewrite_policy_check and rewrite_policy_check.get("verdict") == "BLOCK":
-                return set_error(updated_state, 
-                    f"Rewritten query still violates policies: {rewrite_policy_check.get('reasoning', 'Unknown reason')}")
+            # Update verdict to ALLOW since rewrite passed
+            state.verdict = "ALLOW"
             
-            # Update status to complete
-            updated_state = update_state_status(
-                updated_state,
-                WorkflowStatus.REWRITE_COMPLETE,
-                f"Query rewritten and re-validated successfully - Strategy: {updated_state['rewrite_strategy']}"
-            )
+            logger.info(f"[{state.workflow_id}] Query rewritten successfully")
             
-            logger.info(f"[{state['workflow_id']}] Query rewritten and validated: '{updated_state['rewritten_query'][:100]}...'")
-            
-            return updated_state
+            return state.to_dict()
             
         except Exception as e:
-            logger.error(f"[{state['workflow_id']}] Query rewrite node failed: {e}")
-            return set_error(state, f"Query rewriting failed: {str(e)}")
+            logger.error(f"[{state.workflow_id}] Query rewrite failed: {e}")
+            state.update_status(WorkflowStatus.FAILED, str(e))
+            return state.to_dict()
     
-    def sql_generation_node(self, state: WorkflowState) -> WorkflowState:
+    def sql_execution_node(self, state_dict: Dict[str, Any]) -> Dict[str, Any]:
         """
-        SQL Agent node - generates and executes SQL queries.
+        SQL generation and execution node.
         
         Args:
-            state: Current workflow state
+            state_dict: Current workflow state as dictionary
             
         Returns:
-            Updated workflow state with SQL results
+            Updated workflow state dictionary
         """
-        logger.info(f"[{state['workflow_id']}] SQL generation node executing")
+        state = WorkflowState.from_dict(state_dict)
+        query_to_use = state.rewritten_query or state.query
+        
+        logger.info(f"[{state.workflow_id}] Executing SQL for: '{query_to_use}'")
         
         try:
+            state.update_status(WorkflowStatus.SQL_EXECUTION)
+            
             # Check if SQL execution is enabled
-            if not self.enable_sql_execution or not self.sql_agent:
-                # Return state indicating SQL execution is disabled
-                updated_state = state.copy()
-                updated_state["final_response"] = {
-                    "status": "policy_check_only",
-                    "verdict": state["policy_verdict"],
-                    "message": "SQL execution disabled - query passed policy check",
-                    "original_query": state["original_query"]
-                }
-                if state.get("rewritten_query"):
-                    updated_state["final_response"]["rewritten_query"] = state["rewritten_query"]
-                    updated_state["final_response"]["rewrite_strategy"] = state.get("rewrite_strategy", "")
-                
-                return finalize_state(updated_state, success=True)
+            if not self.enable_sql or not self.sql_agent:
+                state.finalize(success=True)
+                logger.info(f"[{state.workflow_id}] SQL execution disabled - returning policy check result")
+                return state.to_dict()
             
-            # Update state to reflect SQL generation
-            state = update_state_status(
-                state,
-                WorkflowStatus.SQL_GENERATION,
-                "Generating and executing SQL query",
-                "sql_agent"
-            )
+            # Process query through SQL agent
+            result = self.sql_agent.process_query(query_to_use)
             
-            # Determine which query to use
-            query_to_process = state.get("rewritten_query") or state["original_query"]
-            
-            # Generate and execute SQL
-            sql_result = self.sql_agent.process_query(query_to_process)
-            
-            if not sql_result.get("success", False):
-                return set_error(state, f"SQL processing failed: {sql_result.get('error', 'Unknown error')}")
+            if not result.get("success"):
+                raise Exception(result.get("error", "SQL execution failed"))
             
             # Update state with SQL results
-            updated_state = state.copy()
-            updated_state["generated_sql"] = sql_result.get("generated_sql", "")
-            updated_state["sql_security_validation"] = sql_result.get("security_validation", {})
-            updated_state["execution_result"] = sql_result.get("execution_result", {})
-            updated_state["data_returned"] = sql_result.get("data", [])
-            updated_state["row_count"] = sql_result.get("row_count", 0)
+            state.sql_query = result.get("generated_sql", "")
+            state.data = result.get("data", [])
+            state.row_count = result.get("row_count", 0)
             
-            # Add SQL warnings if any
-            if sql_result.get("warnings"):
-                for warning in sql_result["warnings"]:
-                    updated_state = add_warning(updated_state, warning)
+            state.finalize(success=True)
             
-            # Create final response
-            final_response = {
-                "status": "success",
-                "verdict": state["policy_verdict"],
-                "data": updated_state["data_returned"],
-                "row_count": updated_state["row_count"],
-                "sql_query": updated_state["generated_sql"],
-                "original_query": state["original_query"],
-                "compliance_info": {
-                    "policy_confidence": state.get("policy_confidence", 0),
-                    "risk_level": state.get("risk_level", "UNKNOWN"),
-                    "applicable_regulations": state.get("applicable_regulations", [])
-                }
-            }
+            logger.info(f"[{state.workflow_id}] SQL executed successfully: {state.row_count} rows")
             
-            # Add rewrite information if applicable
-            if state.get("rewritten_query"):
-                final_response["rewritten_query"] = state["rewritten_query"]
-                final_response["rewrite_strategy"] = state.get("rewrite_strategy", "")
-            
-            updated_state["final_response"] = final_response
-            
-            # Update status to complete
-            updated_state = update_state_status(
-                updated_state,
-                WorkflowStatus.SQL_EXECUTION,
-                f"SQL executed successfully - {updated_state['row_count']} rows returned"
-            )
-            
-            logger.info(f"[{state['workflow_id']}] SQL executed successfully: {updated_state['row_count']} rows returned")
-            
-            return finalize_state(updated_state, success=True)
+            return state.to_dict()
             
         except Exception as e:
-            logger.error(f"[{state['workflow_id']}] SQL generation node failed: {e}")
-            return set_error(state, f"SQL processing failed: {str(e)}")
+            logger.error(f"[{state.workflow_id}] SQL execution failed: {e}")
+            state.update_status(WorkflowStatus.FAILED, str(e))
+            return state.to_dict()
     
-    def blocked_response_node(self, state: WorkflowState) -> WorkflowState:
+    def blocked_response_node(self, state_dict: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Blocked response node - handles blocked queries.
+        Handle blocked queries.
         
         Args:
-            state: Current workflow state
+            state_dict: Current workflow state as dictionary
             
         Returns:
-            Updated workflow state with blocked response
+            Updated workflow state dictionary with blocked response
         """
-        logger.info(f"[{state['workflow_id']}] Blocked response node executing")
+        state = WorkflowState.from_dict(state_dict)
+        logger.info(f"[{state.workflow_id}] Query blocked: {state.reasoning}")
         
-        try:
-            # Create blocked response
-            final_response = {
-                "status": "blocked",
-                "verdict": "BLOCK",
-                "reasoning": state.get("policy_reasoning", "Query violates compliance policies"),
-                "violated_policies": state.get("violated_policies", []),
-                "risk_level": state.get("risk_level", "HIGH"),
-                "confidence": state.get("policy_confidence", 1.0),
-                "original_query": state["original_query"]
-            }
-            
-            updated_state = state.copy()
-            updated_state["final_response"] = final_response
-            
-            logger.info(f"[{state['workflow_id']}] Query blocked - Risk level: {state.get('risk_level', 'HIGH')}")
-            
-            return finalize_state(updated_state, success=True)  # Successful blocking is still success
-            
-        except Exception as e:
-            logger.error(f"[{state['workflow_id']}] Blocked response node failed: {e}")
-            return set_error(state, f"Failed to create blocked response: {str(e)}")
-    
-    def audit_logging_node(self, state: WorkflowState) -> WorkflowState:
-        """
-        Audit logging node - logs the complete workflow for compliance.
+        state.update_status(WorkflowStatus.BLOCKED)
+        state.finalize(success=True)  # Successful blocking is still success
         
-        Args:
-            state: Current workflow state
-            
-        Returns:
-            Updated workflow state with audit information
-        """
-        logger.info(f"[{state['workflow_id']}] Audit logging node executing")
-        
-        try:
-            # Update state to reflect audit logging
-            state = update_state_status(
-                state,
-                WorkflowStatus.AUDIT_LOGGING,
-                "Recording audit log",
-                "audit_logger"
-            )
-            
-            # Create audit log entry
-            audit_entry = {
-                "workflow_id": state["workflow_id"],
-                "timestamp": state["start_time"].isoformat(),
-                "user_query": state["original_query"],
-                "policy_verdict": state.get("policy_verdict"),
-                "rewritten_query": state.get("rewritten_query"),
-                "executed_sql": state.get("generated_sql"),
-                "response_status": state.get("final_response", {}).get("status"),
-                "row_count": state.get("row_count", 0),
-                "processing_time": state.get("processing_time"),
-                "agent_trail": state["agent_trail"],
-                "warnings": state["warnings"],
-                "success": state["success"],
-                "error": state.get("error_message")
-            }
-            
-            # Log to database if available
-            if self.db_manager:
-                try:
-                    # Insert audit log into database
-                    insert_sql = """
-                        INSERT INTO audit_logs (
-                            timestamp, user_query, policy_verdict, rewritten_query,
-                            executed_sql, response, trace_id
-                        ) VALUES (
-                            CURRENT_TIMESTAMP, %s, %s, %s, %s, %s, %s
-                        ) RETURNING id
-                    """
-                    
-                    audit_result = self.db_manager.execute_safe_query(
-                        insert_sql,
-                        [
-                            state["original_query"],
-                            state.get("policy_verdict"),
-                            state.get("rewritten_query"),
-                            state.get("generated_sql"),
-                            str(state.get("final_response", {})),
-                            state["workflow_id"]
-                        ]
-                    )
-                    
-                    if audit_result.get("success") and audit_result.get("data"):
-                        audit_log_id = audit_result["data"][0]["id"]
-                        logger.info(f"[{state['workflow_id']}] Audit log created with ID: {audit_log_id}")
-                    else:
-                        logger.warning(f"[{state['workflow_id']}] Failed to create database audit log")
-                        
-                except Exception as db_error:
-                    logger.warning(f"[{state['workflow_id']}] Database audit logging failed: {db_error}")
-            
-            # Always log to application logs
-            logger.info(f"[{state['workflow_id']}] AUDIT: {audit_entry}")
-            
-            # Update state with audit information
-            updated_state = state.copy()
-            updated_state["audit_log_id"] = audit_entry.get("audit_log_id")
-            
-            logger.info(f"[{state['workflow_id']}] Audit logging completed")
-            
-            return updated_state
-            
-        except Exception as e:
-            logger.error(f"[{state['workflow_id']}] Audit logging node failed: {e}")
-            # Don't fail the entire workflow for audit logging issues
-            return add_warning(state, f"Audit logging failed: {str(e)}")
+        return state.to_dict()
     
     def check_readiness(self) -> Dict[str, bool]:
         """
-        Check if all workflow nodes are ready for processing.
+        Check if all components are ready.
         
         Returns:
-            Dictionary showing readiness status of each component
+            Readiness status for each component
         """
         readiness = {}
         
         try:
+            # Check policy agent
             readiness["policy_agent"] = self.policy_agent.is_ready()
-        except Exception as e:
-            logger.error(f"Policy Agent readiness check failed: {e}")
+        except:
             readiness["policy_agent"] = False
         
-        readiness["query_rewriter"] = True  # Query rewriter doesn't need external dependencies
+        # Query rewriter is always ready (no external dependencies)
+        readiness["query_rewriter"] = True
         
-        if self.sql_agent:
-            try:
-                readiness["sql_agent"] = self.db_manager.test_connection()
-            except Exception as e:
-                logger.error(f"SQL Agent readiness check failed: {e}")
+        try:
+            # Check SQL agent if enabled
+            if self.sql_agent:
+                readiness["sql_agent"] = self.sql_agent.test_connection()
+            else:
                 readiness["sql_agent"] = False
-        else:
+        except:
             readiness["sql_agent"] = False
         
         readiness["system_ready"] = all(readiness.values())

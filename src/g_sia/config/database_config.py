@@ -95,3 +95,4 @@ class DatabaseConfig:
 
 # Global database configuration instance
 DATABASE_CONFIG = DatabaseConfig()
+

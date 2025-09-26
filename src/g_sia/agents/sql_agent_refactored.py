@@ -475,3 +475,5 @@ def generate_and_execute_sql(query: str) -> Dict[str, Any]:
     
     result = _sql_agent.process_query(query)
     return result.data if result.success else {"error": result.error}
+
+
