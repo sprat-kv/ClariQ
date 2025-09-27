@@ -47,15 +47,24 @@ class WorkflowState:
     verdict: Optional[str] = None
     reasoning: Optional[str] = None
     risk_level: Optional[str] = None
-    
+    violated_policies: Optional[List[str]] = None
+    applicable_regulations: Optional[List[str]] = None
+    compliance_requirements: Optional[List[str]] = None
+
     # Rewrite results
     rewritten_query: Optional[str] = None
     rewrite_strategy: Optional[str] = None
-    
+
     # SQL results
     sql_query: Optional[str] = None
     data: Optional[List[Dict[str, Any]]] = None
     row_count: int = 0
+
+    # Summary results
+    summary: Optional[str] = None
+    summary_success: bool = False
+    summary_error: Optional[str] = None
+    summary_model: Optional[str] = None
     
     # Completion
     success: bool = False
@@ -72,6 +81,9 @@ class WorkflowState:
             "verdict": self.verdict,
             "reasoning": self.reasoning,
             "risk_level": self.risk_level,
+            "violated_policies": self.violated_policies,
+            "applicable_regulations": self.applicable_regulations,
+            "compliance_requirements": self.compliance_requirements,
             "rewritten_query": self.rewritten_query,
             "rewrite_strategy": self.rewrite_strategy,
             "sql_query": self.sql_query,
@@ -79,7 +91,11 @@ class WorkflowState:
             "row_count": self.row_count,
             "success": self.success,
             "error": self.error,
-            "processing_time": self.processing_time
+            "processing_time": self.processing_time,
+            "summary": self.summary,
+            "summary_success": self.summary_success,
+            "summary_error": self.summary_error,
+            "summary_model": self.summary_model,
         }
     
     @classmethod
@@ -93,6 +109,9 @@ class WorkflowState:
             verdict=data.get("verdict"),
             reasoning=data.get("reasoning"),
             risk_level=data.get("risk_level"),
+            violated_policies=data.get("violated_policies"),
+            applicable_regulations=data.get("applicable_regulations"),
+            compliance_requirements=data.get("compliance_requirements"),
             rewritten_query=data.get("rewritten_query"),
             rewrite_strategy=data.get("rewrite_strategy"),
             sql_query=data.get("sql_query"),
@@ -100,7 +119,11 @@ class WorkflowState:
             row_count=data.get("row_count", 0),
             success=data.get("success", False),
             error=data.get("error"),
-            processing_time=data.get("processing_time")
+            processing_time=data.get("processing_time"),
+            summary=data.get("summary"),
+            summary_success=data.get("summary_success", False),
+            summary_error=data.get("summary_error"),
+            summary_model=data.get("summary_model"),
         )
     
     def update_status(self, status: WorkflowStatus, error: Optional[str] = None):
@@ -115,6 +138,23 @@ class WorkflowState:
         self.success = success
         self.status = WorkflowStatus.COMPLETED if success else WorkflowStatus.FAILED
         self.processing_time = (datetime.now() - self.start_time).total_seconds()
+
+    def to_summary_context(self) -> Dict[str, Any]:
+        """Prepare context dictionary for response summarisation."""
+        return {
+            "query": self.query,
+            "verdict": self.verdict,
+            "reasoning": self.reasoning,
+            "risk_level": self.risk_level,
+            "violated_policies": self.violated_policies,
+            "applicable_regulations": self.applicable_regulations,
+            "compliance_requirements": self.compliance_requirements,
+            "rewritten_query": self.rewritten_query,
+            "rewrite_strategy": self.rewrite_strategy,
+            "sql_query": self.sql_query,
+            "row_count": self.row_count,
+            "data": self.data,
+        }
 
 
 def create_workflow_state(query: str, workflow_id: Optional[str] = None) -> WorkflowState:
@@ -159,7 +199,13 @@ def format_result(state: WorkflowState) -> Dict[str, Any]:
         result["reasoning"] = state.reasoning
     if state.risk_level:
         result["risk_level"] = state.risk_level
-    
+    if state.violated_policies:
+        result["violated_policies"] = state.violated_policies
+    if state.applicable_regulations:
+        result["applicable_regulations"] = state.applicable_regulations
+    if state.compliance_requirements:
+        result["compliance_requirements"] = state.compliance_requirements
+
     # Add rewrite information if applicable
     if state.rewritten_query:
         result["rewritten_query"] = state.rewritten_query
@@ -170,7 +216,15 @@ def format_result(state: WorkflowState) -> Dict[str, Any]:
         result["sql_query"] = state.sql_query
         result["row_count"] = state.row_count
         result["data"] = state.data
-    
+
+    if state.summary:
+        result["summary"] = state.summary
+        result["summary_success"] = state.summary_success
+        if state.summary_error:
+            result["summary_error"] = state.summary_error
+        if state.summary_model:
+            result["summary_model"] = state.summary_model
+
     # Add error if applicable
     if state.error:
         result["error"] = state.error

@@ -82,6 +82,7 @@ class GSIAOrchestrator:
         workflow.add_node("query_rewrite", self.nodes.query_rewrite_node)
         workflow.add_node("sql_execution", self.nodes.sql_execution_node)
         workflow.add_node("blocked_response", self.nodes.blocked_response_node)
+        workflow.add_node("response_format", self.nodes.response_format_node)
         
         # Set entry point
         workflow.set_entry_point("policy_check")
@@ -99,10 +100,11 @@ class GSIAOrchestrator:
         
         # Route from query rewrite to SQL execution
         workflow.add_edge("query_rewrite", "sql_execution")
-        
-        # All paths end at END
-        workflow.add_edge("sql_execution", END)
-        workflow.add_edge("blocked_response", END)
+
+        workflow.add_edge("sql_execution", "response_format")
+        workflow.add_edge("blocked_response", "response_format")
+
+        workflow.add_edge("response_format", END)
         
         compiled_workflow = workflow.compile()
         
@@ -209,11 +211,17 @@ class GSIAOrchestrator:
         """
         return {
             "sql_enabled": self.enable_sql,
-            "nodes": ["policy_check", "query_rewrite", "sql_execution", "blocked_response"],
+            "nodes": [
+                "policy_check",
+                "query_rewrite",
+                "sql_execution",
+                "blocked_response",
+                "response_format",
+            ],
             "routing": {
-                "ALLOW": "sql_execution",
-                "REWRITE": "query_rewrite -> sql_execution", 
-                "BLOCK": "blocked_response"
+                "ALLOW": "sql_execution -> response_format",
+                "REWRITE": "query_rewrite -> sql_execution -> response_format",
+                "BLOCK": "blocked_response -> response_format",
             }
         }
 

@@ -218,7 +218,14 @@ class InteractiveTester:
             
             if result.get('reasoning'):
                 print(f"   Reasoning: {result['reasoning'][:200]}...")
-            
+
+            if result.get('summary'):
+                print(f"   Analyst Summary: {result['summary']}")
+                if result.get('summary_model'):
+                    print(f"   Summary Model: {result['summary_model']}")
+                if result.get('summary_error') and not result.get('summary_success', True):
+                    print(f"   Summary Error: {result['summary_error']}")
+
             if result.get('error'):
                 print(f"   Error: {result['error']}")
             
@@ -307,7 +314,8 @@ class InteractiveTester:
                     "timestamp": datetime.now().isoformat(),
                     "query": query,
                     "individual_results": individual_results,
-                    "workflow_result": workflow_result
+                    "workflow_result": workflow_result,
+                    "summary": workflow_result.get("summary")
                 }
                 self.session_history.append(session_entry)
                 
@@ -367,9 +375,12 @@ class InteractiveTester:
             
             workflow_success = entry['workflow_result'].get('success', False)
             verdict = entry['workflow_result'].get('verdict', 'UNKNOWN')
-            
+            summary = entry.get('summary')
+
             status = "✅" if workflow_success else "❌"
             print(f"  {i:2d}. [{timestamp}] {status} {verdict:7s} | {query}")
+            if summary:
+                print(f"      Summary: {summary}")
 
 
 def main():

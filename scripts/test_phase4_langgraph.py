@@ -182,6 +182,9 @@ class Phase4Tester:
                     if result.get('reasoning'):
                         print(f"   Reasoning: {result['reasoning'][:100]}...")
                     
+                    if result.get('summary'):
+                        print(f"   Summary: {result['summary']}")
+                    
                     processing_time = result.get('processing_time')
                     if processing_time is not None:
                         print(f"   Processing Time: {processing_time:.2f}s")

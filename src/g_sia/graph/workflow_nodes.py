@@ -17,6 +17,7 @@ from g_sia.graph.workflow_state import WorkflowState, WorkflowStatus, PolicyVerd
 from g_sia.agents.policy_agent_simple import PolicyAgent
 from g_sia.agents.query_rewriter_simple import QueryRewriter
 from g_sia.agents.sql_agent_simple import SQLAgent
+from g_sia.agents.response_formatter import ResponseFormatter
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -59,6 +60,8 @@ class WorkflowNodes:
                 self.sql_agent = SQLAgent()
             else:
                 self.sql_agent = None
+
+            self.response_formatter = ResponseFormatter()
             
             logger.info("Workflow nodes initialized successfully")
             
@@ -89,6 +92,9 @@ class WorkflowNodes:
             state.verdict = result.get("verdict", "BLOCK")
             state.reasoning = result.get("reasoning", "")
             state.risk_level = result.get("risk_level", "HIGH")
+            state.violated_policies = result.get("violated_policies")
+            state.applicable_regulations = result.get("applicable_regulations")
+            state.compliance_requirements = result.get("compliance_requirements")
             
             logger.info(f"[{state.workflow_id}] Policy verdict: {state.verdict}")
             
@@ -181,7 +187,7 @@ class WorkflowNodes:
             state.sql_query = result.get("generated_sql", "")
             state.data = result.get("data", [])
             state.row_count = result.get("row_count", 0)
-            
+
             state.finalize(success=True)
             
             logger.info(f"[{state.workflow_id}] SQL executed successfully: {state.row_count} rows")
@@ -191,6 +197,28 @@ class WorkflowNodes:
         except Exception as e:
             logger.error(f"[{state.workflow_id}] SQL execution failed: {e}")
             state.update_status(WorkflowStatus.FAILED, str(e))
+            return state.to_dict()
+    
+    def response_format_node(self, state_dict: Dict[str, Any]) -> Dict[str, Any]:
+        """Generate analyst-style summary for the workflow outcome."""
+        state = WorkflowState.from_dict(state_dict)
+        logger.info(f"[{state.workflow_id}] Formatting analytic summary")
+
+        try:
+            summary_context = state.to_summary_context()
+            result = self.response_formatter.format_response(summary_context)
+
+            state.summary = result.get("summary")
+            state.summary_success = result.get("success", False)
+            state.summary_error = result.get("error")
+            state.summary_model = result.get("model_used")
+
+            return state.to_dict()
+
+        except Exception as e:
+            logger.error(f"[{state.workflow_id}] Failed to format summary: {e}")
+            state.summary_success = False
+            state.summary_error = str(e)
             return state.to_dict()
     
     def blocked_response_node(self, state_dict: Dict[str, Any]) -> Dict[str, Any]:
