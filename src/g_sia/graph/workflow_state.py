@@ -5,6 +5,7 @@ Defines the essential state structure that flows through the workflow,
 keeping it minimal and focused on production needs.
 """
 
+import json
 from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional
 from datetime import datetime
@@ -61,10 +62,17 @@ class WorkflowState:
     row_count: int = 0
 
     # Summary results
-    summary: Optional[str] = None
+    summary: Optional[Dict[str, Any]] = None
     summary_success: bool = False
     summary_error: Optional[str] = None
     summary_model: Optional[str] = None
+
+    # Visualization results
+    should_visualize: bool = False
+    visualization_type: Optional[str] = None
+    visualization_reason: Optional[str] = None
+    visualization_data: Optional[Dict[str, Any]] = None
+    visualization_error: Optional[str] = None
     
     # Completion
     success: bool = False
@@ -96,11 +104,27 @@ class WorkflowState:
             "summary_success": self.summary_success,
             "summary_error": self.summary_error,
             "summary_model": self.summary_model,
+            "should_visualize": self.should_visualize,
+            "visualization_type": self.visualization_type,
+            "visualization_reason": self.visualization_reason,
+            "visualization_data": self.visualization_data,
+            "visualization_error": self.visualization_error,
         }
     
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'WorkflowState':
         """Create state from dictionary."""
+        summary_data = data.get("summary")
+        parsed_summary: Optional[Dict[str, Any]] = None
+
+        if isinstance(summary_data, dict):
+            parsed_summary = summary_data
+        elif isinstance(summary_data, str) and summary_data.strip():
+            try:
+                parsed_summary = json.loads(summary_data)
+            except Exception:
+                parsed_summary = None
+
         return cls(
             query=data["query"],
             workflow_id=data["workflow_id"],
@@ -120,10 +144,15 @@ class WorkflowState:
             success=data.get("success", False),
             error=data.get("error"),
             processing_time=data.get("processing_time"),
-            summary=data.get("summary"),
+            summary=parsed_summary,
             summary_success=data.get("summary_success", False),
             summary_error=data.get("summary_error"),
             summary_model=data.get("summary_model"),
+            should_visualize=data.get("should_visualize", False),
+            visualization_type=data.get("visualization_type"),
+            visualization_reason=data.get("visualization_reason"),
+            visualization_data=data.get("visualization_data"),
+            visualization_error=data.get("visualization_error"),
         )
     
     def update_status(self, status: WorkflowStatus, error: Optional[str] = None):
@@ -154,6 +183,10 @@ class WorkflowState:
             "sql_query": self.sql_query,
             "row_count": self.row_count,
             "data": self.data,
+            "should_visualize": self.should_visualize,
+            "visualization_type": self.visualization_type,
+            "visualization_reason": self.visualization_reason,
+            "visualization_data": self.visualization_data,
         }
 
 
@@ -224,6 +257,16 @@ def format_result(state: WorkflowState) -> Dict[str, Any]:
             result["summary_error"] = state.summary_error
         if state.summary_model:
             result["summary_model"] = state.summary_model
+
+    # Add visualization information if applicable
+    if state.should_visualize:
+        result["should_visualize"] = state.should_visualize
+        result["visualization_type"] = state.visualization_type
+        result["visualization_reason"] = state.visualization_reason
+        if state.visualization_data:
+            result["visualization_data"] = state.visualization_data
+        if state.visualization_error:
+            result["visualization_error"] = state.visualization_error
 
     # Add error if applicable
     if state.error:

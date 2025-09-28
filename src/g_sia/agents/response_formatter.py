@@ -1,20 +1,33 @@
 from typing import Any, Dict, List, Optional
-
+import sys
+from pathlib import Path
 import json
 
 from langchain_openai import ChatOpenAI
+
+# Add src directory to path for imports
+sys.path.append(str(Path(__file__).parent.parent.parent))
+
+from g_sia.utils.visualization_detector import VisualizationDetector
+from g_sia.utils.healthcare_data_formatter import HealthcareDataFormatter
 
 
 class ResponseFormatter:
     """Generate concise analyst-style summaries for workflow results."""
 
-    def __init__(self, model: str = "gpt-4.1") -> None:
+    def __init__(self, model: str = "gpt-4") -> None:
         self.model = model
         self.llm = ChatOpenAI(model=model, temperature=0.0)
+        self.viz_detector = VisualizationDetector()
+        self.data_formatter = HealthcareDataFormatter(model=model)
 
     def format_response(self, context: Dict[str, Any]) -> Dict[str, Any]:
-        """Return a concise narrative summarising the workflow outcome."""
-        prompt = self._build_prompt(context)
+        """Return a concise narrative summarising the workflow outcome with visualization support."""
+        # First, detect if visualization is needed
+        viz_recommendation = self._detect_visualization(context)
+        
+        # Generate the summary prompt (enhanced with visualization context)
+        prompt = self._build_prompt(context, viz_recommendation)
 
         try:
             response = self.llm.invoke(prompt)
@@ -23,23 +36,99 @@ class ResponseFormatter:
             if not summary:
                 raise ValueError("Empty summary")
 
-            return {
+            result = {
                 "success": True,
                 "summary": summary,
                 "model_used": self.model,
             }
+            
+            # Add visualization data if recommended
+            if viz_recommendation.get("should_visualize"):
+                result.update(viz_recommendation)
+            
+            return result
+            
         except Exception as exc:
-            return {
+            fallback_result = {
                 "success": False,
                 "summary": self._fallback_summary(context, str(exc)),
                 "model_used": self.model,
                 "error": str(exc),
             }
+            
+            # Still try to add visualization on fallback if detected
+            if viz_recommendation.get("should_visualize"):
+                fallback_result.update(viz_recommendation)
+            
+            return fallback_result
 
-    def _build_prompt(self, context: Dict[str, Any]) -> str:
+    def _detect_visualization(self, context: Dict[str, Any]) -> Dict[str, Any]:
+        """Detect if visualization is appropriate and format data if needed."""
+        query = context.get("query", "")
+        data = context.get("data", [])
+        row_count = context.get("row_count", 0)
+        sql_query = context.get("sql_query", "")
+        
+        # Skip visualization for blocked queries
+        if context.get("verdict") == "BLOCK":
+            return {"should_visualize": False}
+        
+        # Use visualization detector
+        viz_intent = self.viz_detector.detect_visualization_intent(
+            query=query,
+            sql_results=data,
+            row_count=row_count
+        )
+        
+        if not viz_intent.get("should_visualize"):
+            return viz_intent
+        
+        # Format data for visualization
+        try:
+            chart_type = viz_intent.get("chart_type", "bar")
+            formatted_result = self.data_formatter.format_data_for_visualization(
+                chart_type=chart_type,
+                sql_results=data,
+                query=query,
+                sql_query=sql_query
+            )
+            
+            # Combine visualization metadata with formatted data
+            return {
+                "should_visualize": True,
+                "visualization_type": chart_type,
+                "visualization_reason": viz_intent.get("reason", "Data suitable for visualization"),
+                "visualization_data": formatted_result.get("formatted_data_for_visualization"),
+                "explicit_request": viz_intent.get("explicit_request", False),
+                "data_analysis": viz_intent.get("data_analysis")
+            }
+            
+        except Exception as e:
+            return {
+                "should_visualize": True,
+                "visualization_type": viz_intent.get("chart_type", "bar"),
+                "visualization_reason": viz_intent.get("reason", "Visualization requested"),
+                "visualization_error": f"Failed to format visualization data: {str(e)}",
+                "visualization_data": None
+            }
+
+    def _build_prompt(self, context: Dict[str, Any], viz_recommendation: Optional[Dict[str, Any]] = None) -> str:
         verdict = context.get("verdict", "UNKNOWN")
         result_data: List[Dict[str, Any]] = context.get("data", []) or []
         result_data_json = json.dumps(result_data, ensure_ascii=False)
+
+        # Determine if visualization is being provided
+        has_visualization = viz_recommendation and viz_recommendation.get("should_visualize", False)
+        viz_context = ""
+        
+        if has_visualization:
+            viz_type = viz_recommendation.get("visualization_type", "chart")
+            viz_reason = viz_recommendation.get("visualization_reason", "")
+            viz_context = f"""
+- VISUALIZATION INCLUDED: A {viz_type} chart has been generated for this data.
+- Visualization reason: {viz_reason}
+- Your summary should complement the visualization by highlighting key insights that the chart shows.
+- Mention that a {viz_type} visualization is available to explore the data visually."""
 
         prompt = f"""You are a healthcare data analyst. Produce the final response as VALID JSON ONLY (no markdown, no commentary). Follow these rules:
 
@@ -47,7 +136,7 @@ class ResponseFormatter:
 - The JSON MUST contain the field "policy_agent_verdict" matching the verdict required for each scenario below.
 - Use the provided result_data array EXACTLY (without truncation) as the value for the "result" field when it is required.
 - Be concise, precise, and data-driven in your summary. Mention relevant quantitative insights when possible.
-- Never mention compliance or policies in summaries for ALLOW scenarios.
+- Never mention compliance or policies in summaries for ALLOW scenarios.{viz_context}
 
 If the policy agent verdict is ALLOW:
 {{

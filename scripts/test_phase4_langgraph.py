@@ -6,6 +6,7 @@ This script tests the complete LangGraph workflow implementation
 using the simplified, production-ready orchestrator.
 """
 
+import json
 import os
 import sys
 import logging
@@ -181,9 +182,21 @@ class Phase4Tester:
                     
                     if result.get('reasoning'):
                         print(f"   Reasoning: {result['reasoning'][:100]}...")
-                    
-                    if result.get('summary'):
-                        print(f"   Summary: {result['summary']}")
+
+                    summary = result.get('summary')
+                    if summary is not None:
+                        print("   Summary:")
+                        print(json.dumps(summary, indent=2, ensure_ascii=False))
+
+                    if result.get('should_visualize'):
+                        print(f"   Visualization Type: {result.get('visualization_type', 'N/A')}")
+                        print(f"   Visualization Reason: {result.get('visualization_reason', 'N/A')}")
+                        viz_data = result.get('visualization_data')
+                        if viz_data is not None:
+                            print("   Visualization Data:")
+                            print(json.dumps(viz_data, indent=2, ensure_ascii=False))
+                        if result.get('visualization_error'):
+                            print(f"   Visualization Error: {result['visualization_error']}")
                     
                     processing_time = result.get('processing_time')
                     if processing_time is not None:
@@ -248,6 +261,21 @@ class Phase4Tester:
             print(f"Status: {result.get('status', 'unknown')}")
             print(f"Verdict: {result.get('verdict', 'UNKNOWN')}")
             
+            summary = result.get('summary')
+            if summary is not None:
+                print("Summary:")
+                print(json.dumps(summary, indent=2, ensure_ascii=False))
+
+            if result.get('should_visualize'):
+                print(f"Visualization Type: {result.get('visualization_type', 'N/A')}")
+                print(f"Visualization Reason: {result.get('visualization_reason', 'N/A')}")
+                viz_data = result.get('visualization_data')
+                if viz_data is not None:
+                    print("Visualization Data:")
+                    print(json.dumps(viz_data, indent=2, ensure_ascii=False))
+                if result.get('visualization_error'):
+                    print(f"Visualization Error: {result['visualization_error']}")
+
             processing_time = result.get('processing_time')
             if processing_time is not None:
                 print(f"Processing Time: {processing_time:.2f}s")

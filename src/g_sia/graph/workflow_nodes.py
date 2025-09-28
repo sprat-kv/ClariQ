@@ -5,10 +5,11 @@ Implements clean, focused nodes that handle specific steps in the
 query processing workflow using the simplified agents.
 """
 
+import json
 import sys
 import logging
 from pathlib import Path
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 # Add src directory to path
 sys.path.append(str(Path(__file__).parent.parent.parent))
@@ -200,26 +201,61 @@ class WorkflowNodes:
             return state.to_dict()
     
     def response_format_node(self, state_dict: Dict[str, Any]) -> Dict[str, Any]:
-        """Generate analyst-style summary for the workflow outcome."""
+        """Generate analyst-style summary with visualization support for the workflow outcome."""
         state = WorkflowState.from_dict(state_dict)
-        logger.info(f"[{state.workflow_id}] Formatting analytic summary")
+        logger.info(f"[{state.workflow_id}] Formatting analytic summary with visualization detection")
+
+        def attempt_summary_generation() -> Dict[str, Any]:
+            summary_context = state.to_summary_context()
+            return self.response_formatter.format_response(summary_context)
 
         try:
-            summary_context = state.to_summary_context()
-            result = self.response_formatter.format_response(summary_context)
+            result = attempt_summary_generation()
+            summary_json = self._parse_summary(result.get("summary"))
 
-            state.summary = result.get("summary")
+            if summary_json is None:
+                logger.warning(f"[{state.workflow_id}] Summary parse failed, retrying once")
+                result = attempt_summary_generation()
+                summary_json = self._parse_summary(result.get("summary"))
+
+            if summary_json is None:
+                raise ValueError("Response formatter did not return valid JSON summary")
+
+            # Update summary fields
+            state.summary = summary_json
             state.summary_success = result.get("success", False)
             state.summary_error = result.get("error")
             state.summary_model = result.get("model_used")
+
+            # Update visualization fields if present
+            if result.get("should_visualize"):
+                state.should_visualize = result.get("should_visualize", False)
+                state.visualization_type = result.get("visualization_type")
+                state.visualization_reason = result.get("visualization_reason")
+                state.visualization_data = result.get("visualization_data")
+                state.visualization_error = result.get("visualization_error")
+
+                logger.info(f"[{state.workflow_id}] Visualization recommended: {state.visualization_type}")
 
             return state.to_dict()
 
         except Exception as e:
             logger.error(f"[{state.workflow_id}] Failed to format summary: {e}")
+            state.summary = None
             state.summary_success = False
             state.summary_error = str(e)
             return state.to_dict()
+
+    @staticmethod
+    def _parse_summary(summary: Any) -> Optional[Dict[str, Any]]:
+        if isinstance(summary, dict):
+            return summary
+        if isinstance(summary, str) and summary.strip():
+            try:
+                return json.loads(summary)
+            except Exception:
+                return None
+        return None
     
     def blocked_response_node(self, state_dict: Dict[str, Any]) -> Dict[str, Any]:
         """
